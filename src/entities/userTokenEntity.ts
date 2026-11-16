@@ -20,7 +20,7 @@ export enum EUserTokenTypeEntity {
   CHANGE_PASSWORD = 3,
 }
 
-@Entity({ schema: 'public', name: 'userTokens' })
+@Entity({ schema: 'system', name: 'userTokens' })
 export class UserToken {
   @PrimaryGeneratedColumn("uuid")
   id!: string

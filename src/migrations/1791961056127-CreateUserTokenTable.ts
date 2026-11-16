@@ -2,10 +2,12 @@ import { MigrationInterface, QueryRunner } from "typeorm";
 
 export class CreateUserTokenTable1791961056127 implements MigrationInterface {
     name = 'CreateUserTokenTable1791961056127'
-    tableSchema = 'public'
+    tableSchema = 'system'
     tableName = 'userTokens'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`CREATE SCHEMA IF NOT EXISTS "${this.tableSchema}"`)
+
         await queryRunner.query(`
             CREATE TABLE "${this.tableSchema}"."${this.tableName}" (
                 "id" uuid NOT NULL DEFAULT uuid_generate_v4(),

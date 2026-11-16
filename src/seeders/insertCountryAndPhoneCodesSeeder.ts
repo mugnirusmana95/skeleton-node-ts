@@ -23,6 +23,8 @@ export const insertCountryAndPhoneCodesSeeder = () => {
     for (const item of countryPhoneCodes) {
       console.log('----------------------------------------------')
       console.log('FINDING Country ', item.code)
+      let country = null
+
       const hasCountry = await repository.findBy(Country, {
         field: 'code',
         value: item.code,
@@ -31,30 +33,32 @@ export const insertCountryAndPhoneCodesSeeder = () => {
       if (!hasCountry) {
         console.log('Country not found')
         console.log('CREATING Country')
-        const country = await repository.create(Country, {
+        country = await repository.create(Country, {
           code: item.code,
           name: item.name,
           isActive: true
         }, trx)
-        console.log('FINDING Phone Code ', item.dial_code)
-        const hasPhoneCode = await repository.findBy(PhoneCode, {
-          field: 'code',
-          value: item.dial_code,
-          withDeleted: true
-        }, trx)
-        if (!hasPhoneCode) {
-          console.log('Phone Code not found')
-          console.log('CREATING Phone Code')
-          await repository.create(PhoneCode, {
-            countryId: country.id,
-            code: item.dial_code,
-            isActive: true
-          }, trx)
-        } else {
-          console.log('Phone Code found, skipped...')
-        }
       } else {
         console.log('Country found, skipped...')
+        country = hasCountry
+      }
+
+      console.log('FINDING Phone Code ', item.dial_code)
+      const hasPhoneCode = await repository.findBy(PhoneCode, {
+        field: 'code',
+        value: item.dial_code,
+        withDeleted: true
+      }, trx)
+      if (!hasPhoneCode) {
+        console.log('Phone Code not found')
+        console.log('CREATING Phone Code')
+        await repository.create(PhoneCode, {
+          countryId: country.id,
+          code: item.dial_code,
+          isActive: true
+        }, trx)
+      } else {
+        console.log('Phone Code found, skipped...')
       }
     }
   })

@@ -29,12 +29,12 @@ app.use(
   featureActionRoute
 )
 
-// app.use(
-//   '/feature-permissions',
-//   authMiddleware,
-//   permissionMiddleware('su', 'role'),
-//   featureActionRoute
-// )
+app.use(
+  '/feature-permissions',
+  authMiddleware,
+  permissionMiddleware('su', 'role'),
+  featureActionRoute
+)
 
 app.use(
   '/role-permissions',

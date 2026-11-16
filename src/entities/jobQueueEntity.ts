@@ -25,7 +25,7 @@ export type TJobPayload<T = unknown> = {
   payload: T
 }
 
-@Entity({ schema: 'public', name: 'jobQueues' })
+@Entity({ schema: 'system', name: 'jobQueues' })
 export class JobQueue {
   @PrimaryGeneratedColumn("uuid")
   id!: string

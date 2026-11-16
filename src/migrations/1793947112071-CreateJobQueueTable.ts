@@ -2,7 +2,7 @@ import { MigrationInterface, QueryRunner } from "typeorm";
 
 export class CreateJobQueueTable1793947112071 implements MigrationInterface {
     name = 'CreateJobQueueTable1793947112071'
-    tableSchema = 'public'
+    tableSchema = 'system'
     tableName = 'jobQueues'
 
     public async up(queryRunner: QueryRunner): Promise<void> {

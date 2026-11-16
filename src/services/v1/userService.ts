@@ -16,8 +16,6 @@ import {
 import repository from '~/repositories'
 import { Role } from "~/entities/roleEntity"
 import { Profile } from "~/entities/profileEntity"
-import { SendEmailQueue } from "~/queues/sendEmailQueue"
-import { EStatusJob, JobQueue } from "~/entities/jobQueueEntity"
 
 export default {
   getList: async (req: Req) => {
@@ -113,12 +111,6 @@ export default {
         phoneNumber: data.phoneNumber,
         address: data.address
       }, trx)
-
-      await SendEmailQueue.dispatch({
-        to: user.email,
-        message: 'Attempt to login',
-        subject: 'Login'
-      })
 
       return await repository.findBy(User, {
         field: 'id',

@@ -3,6 +3,7 @@ import Redis, { Cluster } from 'ioredis'
 
 const REDIS_ENABLED = process.env.REDIS_ENABLED === 'true'
 const REDIS_CLUSTER = process.env.REDIS_CLUSTER === 'true'
+const REDIS_TLS = process.env.REDIS_TLS === 'true'
 
 const REDIS_HOST = process.env.REDIS_HOST || '127.0.0.1'
 const REDIS_PORT = Number(process.env.REDIS_PORT || 6379)
@@ -32,20 +33,20 @@ export const createRedisConnection = (isWorker = false) => {
     port: REDIS_PORT,
     password: REDIS_PASSWORD,
     maxRetriesPerRequest: isWorker ? null : 1,
+    ...(REDIS_TLS && { tls: {} }),
   }
 
   if (REDIS_CLUSTER) {
-    const cluster = new Cluster(
+    return new Cluster(
       [{ host: REDIS_HOST, port: REDIS_PORT }],
       {
         redisOptions: {
           password: REDIS_PASSWORD,
           maxRetriesPerRequest: isWorker ? null : 1,
+          ...(REDIS_TLS && { tls: {} }),
         },
       }
     )
-
-    return cluster
   }
 
   return new Redis({

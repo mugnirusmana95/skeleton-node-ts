@@ -35,6 +35,7 @@ export type TParsedParams = {
   villageId?: string | undefined
   zipCodeId?: string | undefined
   userId?: string | undefined
+  status?: unknown
 }
 
 export const allowedStatusDelete = Object.values(EStatusDelete)
@@ -181,6 +182,11 @@ export const parseParams = (req: Req): TParsedParams => {
       ? q.zipCodeId
       : undefined
 
+  const status =
+    q.status
+      ? q.status
+      : undefined
+
   return {
     page,
     limit,
@@ -199,6 +205,7 @@ export const parseParams = (req: Req): TParsedParams => {
     regencyId,
     districtId,
     villageId,
-    zipCodeId
+    zipCodeId,
+    status
   }
 }

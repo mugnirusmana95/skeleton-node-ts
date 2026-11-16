@@ -1,5 +1,5 @@
 import 'reflect-metadata'
-import dotenv from 'dotenv'
+import 'dotenv/config'
 import express from 'express'
 import cookieParser from 'cookie-parser'
 
@@ -12,17 +12,13 @@ import { timezoneMiddleware } from './middlewares/timezoneMiddleware'
 
 import routesV1 from '~/routes/v1'
 
-dotenv.config()
+import { startCronJobs, stopCronJobs } from '~/crons'
+import { startWorkers, stopWorkers } from '~/workers'
 
 const app = express()
 const PORT = process.env.PORT || 3000
 const MODE = String(process.env.MODE)
-const MODE_ALLOWED = [
-  'localhost',
-  'development',
-  'staging',
-  'production',
-]
+const MODE_ALLOWED = ['localhost', 'development', 'staging', 'production']
 
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
@@ -42,12 +38,36 @@ if (!MODE || !MODE_ALLOWED.includes(MODE)) {
 }
 
 AppDataSource.initialize()
-  .then(() => {
-    console.log('Koneksi ke PostgreSQL berhasil via TypeORM!')
-    app.listen(PORT, () => {
-      console.log(`Server berjalan di http://localhost:${PORT}`)
+  .then(async () => {
+    console.log('PostgreSQL database connection success via TypeORM!\n')
+
+    await startCronJobs()
+    await startWorkers()
+    const server = app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`)
     })
+
+    let shuttingDown = false
+
+    const shutdown = async (signal: string) => {
+      if (shuttingDown) return
+      shuttingDown = true
+      console.log(`${signal} gotten, stopping apps...`)
+
+      setTimeout(() => process.exit(1), 10_000).unref()
+
+      await stopCronJobs()
+      await stopWorkers()
+      server.close(async () => {
+        if (AppDataSource.isInitialized) await AppDataSource.destroy()
+        process.exit(0)
+      })
+    }
+
+    process.on('SIGTERM', () => shutdown('SIGTERM'))
+    process.on('SIGINT', () => shutdown('SIGINT'))
   })
   .catch((error) => {
-    console.error('Error saat koneksi ke database:', error)
+    console.error('Error database connection:', error)
+    process.exit(1)
   })

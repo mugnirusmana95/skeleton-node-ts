@@ -1,13 +1,10 @@
-import 'dotenv/config'
-
 import { Job, Worker } from 'bullmq'
 
-import { AppDataSource } from '~/configs/dataSource'
 import { REDIS_ENABLED } from '~/configs/redis'
+import { EStatusJob, JobQueue } from '~/entities/jobQueueEntity'
+import repository from '~/repositories'
 
 import { createSendEmailWorker } from '~/workers/sendEmailWorker'
-import repository from '~/repositories'
-import { EStatusJob, JobQueue } from '~/entities/jobQueueEntity'
 
 const workers: Worker[] = []
 
@@ -55,56 +52,34 @@ export const updateJobQueue = async (
 }
 
 export const startWorkers = async () => {
+  console.log(`[WORKER] CONFIGURATION ==================================================`)
   if (!REDIS_ENABLED) {
-    console.log('Redis is disabled. Workers will not start.')
+    console.log('Redis is disabled. Workers will not start.\n')
     return
   }
 
-  if (!AppDataSource.isInitialized) {
-    await AppDataSource.initialize()
+  if (workers.length > 0) {
+    console.log('Workers already running')
+    return
   }
-
-  console.log('Database connected')
 
   workers.push(
     createSendEmailWorker(),
   )
 
   await Promise.all(
-    workers.map((worker) => worker.waitUntilReady())
+    workers.map((worker) => {
+      console.log(`[WORKER][${worker.name}] is registered`)
+      return worker.waitUntilReady()
+    }),
   )
 
-  console.log('All workers are running')
+  console.log(`${workers.length} workers are running\n`)
 }
 
 export const stopWorkers = async () => {
-  await Promise.all(
-    workers.map((worker) => worker.close())
-  )
-
+  await Promise.all(workers.map((worker) => worker.close()))
   workers.length = 0
-
-  if (AppDataSource.isInitialized) {
-    await AppDataSource.destroy()
-  }
 
   console.log('All workers stopped')
 }
-
-const shutdown = async () => {
-  await stopWorkers()
-  process.exit(0)
-}
-
-process.on('SIGINT', shutdown)
-process.on('SIGTERM', shutdown)
-
-startWorkers().catch(async (error) => {
-  console.error('Failed to start workers:', error)
-
-  if (AppDataSource.isInitialized) {
-    await AppDataSource.destroy()
-  }
-
-  process.exit(1)
-})

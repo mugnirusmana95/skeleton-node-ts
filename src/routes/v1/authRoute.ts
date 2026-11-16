@@ -25,28 +25,24 @@ app.post(
 
 app.post(
   '/activation-request',
-  unAuthMiddleware,
   validate(authValidation.activationRequestSchema),
   authController.activationRequest
 )
 
 app.post(
   '/activation-submit',
-  unAuthMiddleware,
   validate(authValidation.activationSubmitSchema),
   authController.activationSubmit
 )
 
 app.post(
   '/change-password-request',
-  unAuthMiddleware,
   validate(authValidation.changePasswordRequestSchema),
   authController.changePasswordRequest
 )
 
 app.post(
   '/change-password-submit',
-  unAuthMiddleware,
   validate(authValidation.changePasswordSubmitSchema),
   authController.changePasswordSubmit
 )
