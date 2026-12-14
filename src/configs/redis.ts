@@ -54,3 +54,12 @@ export const createRedisConnection = (isWorker = false) => {
     db: REDIS_DB,
   })
 }
+
+let sharedConnection: Redis | Cluster | null = null
+
+export const getRedis = () => {
+  if (!sharedConnection) {
+    sharedConnection = createRedisConnection(false)
+  }
+  return sharedConnection
+}

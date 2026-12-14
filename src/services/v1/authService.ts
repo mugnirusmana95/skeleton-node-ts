@@ -14,7 +14,6 @@ import { compareHash, generateHash, generateRandomText } from '~/helpers/hashHel
 
 import repository from '~/repositories'
 
-
 import {
   TActivationRequestBody,
   TActivationSubmitBody,
@@ -32,6 +31,8 @@ const generateToken = async (userId: string, trx?: EntityManager) => {
     withRelation: [
       { relation: 'user.profile', alias: 'profile' },
       { relation: 'user.role', alias: 'role' },
+      { relation: 'profile.phoneCode', alias: 'phoneCode' },
+      { relation: 'phoneCode.country', alias: 'country' },
     ]
   }, trx)
 
@@ -45,32 +46,25 @@ const generateToken = async (userId: string, trx?: EntityManager) => {
     expiredAt: tokenExpiredAt.toISOString()
   })
 
-  await repository.update(UserToken,
-    {
-      where: {
-        condition: 'userToken.userId = :userId AND userToken.type = :userType',
-        value: {
-          userId: user.id,
-          userType: EUserTokenTypeEntity.AUTH,
-        }
-      },
+  await repository.update(UserToken, {
+    where: {
+      condition: 'userToken.userId = :userId AND userToken.type = :userType',
+      value: {
+        userId: user.id,
+        userType: EUserTokenTypeEntity.AUTH,
+      }
     },
-    {
-      isActive: false
-    }
-    , trx
-  )
+  }, {
+    isActive: false
+  }, trx)
 
-  await repository.create(UserToken,
-    {
-      userId: user.id,
-      type: EUserTokenTypeEntity.AUTH,
-      isActive: true,
-      token: token,
-      expiredAt: tokenExpiredAt.toDate()
-    },
-    trx
-  )
+  await repository.create(UserToken, {
+    userId: user.id,
+    type: EUserTokenTypeEntity.AUTH,
+    isActive: true,
+    token: token,
+    expiredAt: tokenExpiredAt.toDate()
+  }, trx)
 
   return {
     token: {
@@ -177,32 +171,25 @@ export default {
         withSpecialCharacter: false
       })
 
-      await repository.update(UserToken,
-        {
-          where: {
-            condition: 'userToken.userId = :userId AND userToken.type = :userType',
-            value: {
-              userId: user.id,
-              userType: EUserTokenTypeEntity.ACCOUUNT_ACTIVATION,
-            }
-          },
+      await repository.update(UserToken, {
+        where: {
+          condition: 'userToken.userId = :userId AND userToken.type = :userType',
+          value: {
+            userId: user.id,
+            userType: EUserTokenTypeEntity.ACCOUUNT_ACTIVATION,
+          }
         },
-        {
-          isActive: false
-        }
-        , trx
-      )
+      }, {
+        isActive: false
+      }, trx)
 
-      await repository.create(UserToken,
-        {
-          userId: user.id,
-          type: EUserTokenTypeEntity.ACCOUUNT_ACTIVATION,
-          isActive: true,
-          token,
-          expiredAt: tokenExpiredAt.toDate(),
-        },
-        trx,
-      )
+      await repository.create(UserToken, {
+        userId: user.id,
+        type: EUserTokenTypeEntity.ACCOUUNT_ACTIVATION,
+        isActive: true,
+        token,
+        expiredAt: tokenExpiredAt.toDate(),
+      }, trx)
 
       //send email notification here with url and token
 
@@ -220,6 +207,7 @@ export default {
         field: 'token',
         value: code
       }, trx)
+
       if (!userToken || !userToken.isActive) {
         throw new BadRequest('Invalid token or token is expired')
       }
@@ -233,41 +221,34 @@ export default {
         field: 'id',
         value: userToken.userId,
       }, trx)
+
       if (!user) throw new NotFound('User not found')
       if (user.status !== EUserStatusEntity.INACTIVE) {
         if (user.status === EUserStatusEntity.ACTIVE) throw new BadRequest('Your account is already active')
         if (user.status === EUserStatusEntity.DISABLED) throw new BadRequest('Your account is disabled, contact admin to re-active your account')
         if (user.status === EUserStatusEntity.BANNED) throw new BadRequest('Your account is banned')
-
         throw new BadRequest('Your account status is invalid, please contact admin')
       }
 
-      await repository.update(UserToken,
-        {
-          where: {
-            condition: 'userToken.userId = :userId AND userToken.type = :userType',
-            value: {
-              userId: user.id,
-              userType: EUserTokenTypeEntity.ACCOUUNT_ACTIVATION,
-            }
-          },
+      await repository.update(UserToken, {
+        where: {
+          condition: 'userToken.userId = :userId AND userToken.type = :userType',
+          value: {
+            userId: user.id,
+            userType: EUserTokenTypeEntity.ACCOUUNT_ACTIVATION,
+          }
         },
-        {
-          isActive: false
-        }
-        , trx
-      )
+      }, {
+        isActive: false
+      }, trx)
 
-      await repository.updateBy(User,
-        {
-          field: 'id',
-          value: userToken.userId,
-        },
+      await repository.updateBy(User, {
+        field: 'id',
+        value: userToken.userId,
+      },
         {
           status: EUserStatusEntity.ACTIVE
-        },
-        trx
-      )
+        }, trx)
 
       return null
     })
@@ -301,32 +282,25 @@ export default {
         withSpecialCharacter: false
       })
 
-      await repository.update(UserToken,
-        {
-          where: {
-            condition: 'userToken.userId = :userId AND userToken.type = :userType',
-            value: {
-              userId: user.id,
-              userType: EUserTokenTypeEntity.CHANGE_PASSWORD,
-            }
-          },
+      await repository.update(UserToken, {
+        where: {
+          condition: 'userToken.userId = :userId AND userToken.type = :userType',
+          value: {
+            userId: user.id,
+            userType: EUserTokenTypeEntity.CHANGE_PASSWORD,
+          }
         },
-        {
-          isActive: false
-        }
-        , trx
-      )
+      }, {
+        isActive: false
+      }, trx)
 
-      await repository.create(UserToken,
-        {
-          userId: user.id,
-          type: EUserTokenTypeEntity.CHANGE_PASSWORD,
-          isActive: true,
-          token: token,
-          expiredAt: tokenExpiredAt.toDate()
-        },
-        trx
-      )
+      await repository.create(UserToken, {
+        userId: user.id,
+        type: EUserTokenTypeEntity.CHANGE_PASSWORD,
+        isActive: true,
+        token: token,
+        expiredAt: tokenExpiredAt.toDate()
+      }, trx)
 
       //send email notification here with url and token
 
@@ -367,34 +341,26 @@ export default {
         throw new BadRequest('Your account status is invalid, please contact admin')
       }
 
-      await repository.update(UserToken,
-        {
-          where: {
-            condition: 'userToken.userId = :userId AND userToken.type = :userType',
-            value: {
-              userId: user.id,
-              userType: EUserTokenTypeEntity.CHANGE_PASSWORD,
-            }
-          },
+      await repository.update(UserToken, {
+        where: {
+          condition: 'userToken.userId = :userId AND userToken.type = :userType',
+          value: {
+            userId: user.id,
+            userType: EUserTokenTypeEntity.CHANGE_PASSWORD,
+          }
         },
-        {
-          isActive: false
-        }
-        , trx
-      )
+      }, {
+        isActive: false
+      }, trx)
 
       const hashedPassword = await generateHash(password)
 
-      await repository.updateBy(User,
-        {
-          field: 'id',
-          value: userToken.userId,
-        },
-        {
-          password: hashedPassword
-        },
-        trx
-      )
+      await repository.updateBy(User, {
+        field: 'id',
+        value: userToken.userId,
+      }, {
+        password: hashedPassword
+      }, trx)
 
       return null
     })
@@ -404,21 +370,17 @@ export default {
     return await AppDataSource.transaction(async (trx) => {
       const userId = String(req?.auth?.userId)
 
-      await repository.update(UserToken,
-        {
-          where: {
-            condition: 'userToken.userId = :userId AND userToken.type = :userType',
-            value: {
-              userId: userId,
-              userType: EUserTokenTypeEntity.AUTH,
-            }
-          },
+      await repository.update(UserToken, {
+        where: {
+          condition: 'userToken.userId = :userId AND userToken.type = :userType',
+          value: {
+            userId: userId,
+            userType: EUserTokenTypeEntity.AUTH,
+          }
         },
-        {
-          isActive: false
-        },
-        trx
-      )
+      }, {
+        isActive: false
+      }, trx)
 
       return null
     })

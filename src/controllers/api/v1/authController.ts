@@ -20,7 +20,7 @@ export default {
     return response(res, {
       status: 200,
       data: user,
-      message: 'Success',
+      message: 'Successfully login',
     })
   },
 

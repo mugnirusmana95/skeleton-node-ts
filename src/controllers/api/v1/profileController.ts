@@ -4,7 +4,7 @@ import profileService from '~/services/v1/profileService'
 
 export default {
   getDetail: async (req: Req, res: Res) => {
-    const id = String(req.params?.id)
+    const id = String(req.auth?.userId)
     const data = await profileService.getDetail(id)
 
     return response(res, {

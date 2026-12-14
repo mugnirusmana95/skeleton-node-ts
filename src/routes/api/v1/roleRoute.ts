@@ -1,6 +1,6 @@
 import express from 'express'
 
-import roleController from '~/controllers/v1/roleController'
+import roleController from '~/controllers/api/v1/roleController'
 
 import { permissionMiddleware } from '~/middlewares/permissionMiddleware'
 import { validate } from '~/middlewares/validationMiddleware'

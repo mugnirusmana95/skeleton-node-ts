@@ -8,11 +8,13 @@ import {
   AfterLoad,
   SelectQueryBuilder,
   ManyToOne,
+  OneToMany,
   JoinColumn
 } from 'typeorm'
 
 import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
 import { Country } from '~/entities/countryEntity'
+import { Profile } from '~/entities/profileEntity'
 
 @Entity({ schema: 'master', name: 'phoneCodes' })
 export class PhoneCode {
@@ -54,6 +56,12 @@ export class PhoneCode {
   )
   @JoinColumn({ name: 'countryId' })
   country!: Country[]
+
+  @OneToMany(
+    () => Profile,
+    (model) => model.phoneCode
+  )
+  profiles: Profile[]
 
   static filterList(
     query: SelectQueryBuilder<PhoneCode>,

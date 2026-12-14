@@ -3,13 +3,14 @@ import express from 'express'
 import { authMiddleware } from '~/middlewares/authMiddleware'
 import { permissionMiddleware } from '~/middlewares/permissionMiddleware'
 
-import authRoute from '~/routes/v1/authRoute'
-import featureRoute from '~/routes/v1/featureRoute'
-import featureActionRoute from '~/routes/v1/featureActionRoute'
-import rolePermissionRoute from '~/routes/v1/rolePermissionRoute'
-import roleRoute from '~/routes/v1/roleRoute'
-import userRoute from '~/routes/v1/userRoute'
-import profileRoute from '~/routes/v1/profileRoute'
+import authRoute from '~/routes/api/v1/authRoute'
+import featureRoute from '~/routes/api/v1/featureRoute'
+import featureActionRoute from '~/routes/api/v1/featureActionRoute'
+import rolePermissionRoute from '~/routes/api/v1/rolePermissionRoute'
+import roleRoute from '~/routes/api/v1/roleRoute'
+import userRoute from '~/routes/api/v1/userRoute'
+import profileRoute from '~/routes/api/v1/profileRoute'
+import fileRoute from '~/routes/api/v1/fileRoute'
 
 const app = express()
 
@@ -59,6 +60,11 @@ app.use(
   '/profile',
   authMiddleware,
   profileRoute
+)
+
+app.use(
+  '/files',
+  fileRoute,
 )
 
 export default app

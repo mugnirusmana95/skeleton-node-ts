@@ -1,6 +1,6 @@
 import express from 'express'
 
-import featureActionController from '~/controllers/v1/featureActionController'
+import featureActionController from '~/controllers/api/v1/featureActionController'
 
 import { validate } from '~/middlewares/validationMiddleware'
 

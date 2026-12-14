@@ -8,10 +8,12 @@ import {
   JoinColumn,
   AfterLoad,
   OneToOne,
+  ManyToOne,
   SelectQueryBuilder
 } from 'typeorm'
 
 import { User } from '~/entities/userEntity'
+import { PhoneCode } from '~/entities/phoneCodeEntity'
 import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
 
 @Entity({ schema: 'public', name: 'profiles' })
@@ -83,6 +85,13 @@ export class Profile {
       this.isDeleted = this.deletedAt ? true : false
     }
   }
+
+  @ManyToOne(
+    () => PhoneCode,
+    (model) => model.profiles
+  )
+  @JoinColumn({ name: 'phoneCodeId' })
+  phoneCode: PhoneCode
 
   static filterList(
     query: SelectQueryBuilder<Profile>,

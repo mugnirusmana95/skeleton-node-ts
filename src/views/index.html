@@ -1,0 +1,26 @@
+{% extends "layouts/index.html" %}
+
+{% block content %}
+<div
+  class="min-h-screen w-full flex flex-col items-center justify-center px-6 bg-linear-to-b from-cyan-400 to-blue-800 text-gray-300">
+  <div class="w-fit max-w-full min-w-xs flex flex-col gap-2">
+    <h1 class="font-bold uppercase text-3xl md:text-6xl">
+      Welcome To {{ title }}
+    </h1>
+    <p class="mt-4 w-0 min-w-full flex items-center justify-center text-center">
+      Lorem ipsum dolor sit amet consectetur, adipisicing elit.
+      Provident unde eligendi accusamus vero nam dignissimos blanditiis aut necessitatibus tempore saepe tempora quod
+      iste
+      iusto, ducimus nesciunt illum deleniti. Non, fugiat.
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script nonce="{{ cspNonce }}">
+  $(document).ready(function () {
+    //your jQuery here
+  })
+</script>
+{% endblock %}

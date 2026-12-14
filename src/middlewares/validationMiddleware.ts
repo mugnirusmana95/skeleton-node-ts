@@ -50,7 +50,7 @@ export const validate = (
     if (!result.success) {
       const validationResult = formatZodError(result.error.issues)
 
-      throw new UnprocessableEntity('', validationResult)
+      throw new UnprocessableEntity('Error validation', validationResult)
     }
 
     return next()

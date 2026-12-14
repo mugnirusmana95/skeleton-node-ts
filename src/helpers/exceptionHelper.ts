@@ -52,3 +52,15 @@ export class InternalServer extends AppError {
     super(message, 500)
   }
 }
+
+export class ToManyRequest extends AppError {
+  constructor(message: string = 'To many request') {
+    super(message, 429)
+  }
+}
+
+export class UnsupportedMediaType extends AppError {
+  constructor(message: string = 'Unsupported media type') {
+    super(message, 415)
+  }
+}

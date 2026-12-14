@@ -1,0 +1,114 @@
+import { z } from 'zod'
+import { orderByRegex, EStatusDelete, allowedTextStatusDelete, ALLOWED_LIMITS } from '~/helpers/paramHelper'
+import { MIME } from "~/configs/upload"
+
+const MB = 1024 * 1024
+
+const baseFile = z.object(
+  {
+    originalname: z.string(),
+    mimetype: z.string(),
+    size: z.number(),
+    buffer: z.instanceof(Buffer),
+  },
+  {
+    error: (issue) =>
+      issue.input === undefined ? 'File is required' : 'Invalid file',
+  },
+)
+
+export type TUploadedFile = z.infer<typeof baseFile>
+
+const createFileSchema = (opts: {
+  mimes: readonly string[]
+  maxSizeMB: number
+  label: string
+}) =>
+  baseFile.extend({
+    mimetype: z
+      .string()
+      .refine((m) => opts.mimes.includes(m), {
+        error: `File type must be ${opts.label}`,
+      }),
+    size: z.number().max(opts.maxSizeMB * MB, {
+      error: `File size must be at most ${opts.maxSizeMB} MB`,
+    }),
+  })
+
+export const imageFile = createFileSchema({
+  mimes: MIME.image,
+  maxSizeMB: 2,
+  label: 'JPG, PNG, or WEBP',
+})
+
+export const documentFile = createFileSchema({
+  mimes: MIME.document,
+  maxSizeMB: 5,
+  label: 'PDF or DOCX',
+})
+
+export const excelFile = createFileSchema({
+  mimes: MIME.excel,
+  maxSizeMB: 10,
+  label: 'Excel (.xlsx / .xls)',
+})
+
+export const uploadImageSchema = z.object({ file: imageFile })
+export const uploadDocumentSchema = z.object({ file: documentFile })
+
+export type TListFileQuery = z.infer<typeof listFileSchema>
+export type TDetailFileParams = z.infer<typeof detailFileSchema>
+export type TActivationFileBody = z.infer<typeof activationFileSchema>
+
+const listFileSchema = z.object({
+  page: z.coerce
+    .number('Page must be a number')
+    .int('Page must be an integer')
+    .min(1, 'Page minimum 1'),
+
+  limit: z.coerce
+    .number('Limit must be a number')
+    .int('Limit delete must be an integer'),
+
+  search: z.string().optional(),
+
+  orderBy: z
+    .string()
+    .regex(orderByRegex, 'Order by invalid format. Example: orderBy:name,ASC or orderBy:name,ASC|createdAt,DESC')
+    .optional(),
+
+  statusDelete: z
+    .preprocess(
+      (val) => (val !== undefined && val !== '' ? Number(val) : EStatusDelete.NONE),
+      z.enum(EStatusDelete, {
+        message: `Status delete allowed value: ${allowedTextStatusDelete}`
+      })
+    )
+    .optional(),
+}).superRefine(async (data, ctx) => {
+  const { limit } = data
+
+  if (!ALLOWED_LIMITS.includes(limit as (typeof ALLOWED_LIMITS)[number])) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['limit'],
+      message: `Limit must be one of: ${ALLOWED_LIMITS.join(', ')}`,
+    })
+  }
+})
+
+const detailFileSchema = z.object({
+  id: z.uuid('Id must be a valid UUID')
+})
+
+const activationFileSchema = z.object({
+  id: z.uuid('Id must be a valid UUID'),
+
+  isActive: z.boolean().optional().default(true),
+})
+
+export default {
+  listFileSchema,
+  detailFileSchema,
+  activationFileSchema,
+}
