@@ -5,6 +5,12 @@ import { TLanguageMiddleware } from '~/middlewares/languageMiddleware'
 declare global {
   namespace Express {
     interface Request {
+      authPublicUser?: {
+        token: string,
+        publicUserId: string,
+        publicUserAuthId: string,
+        expiredAt: Date
+      },
       auth?: {
         token: string
         userId: string

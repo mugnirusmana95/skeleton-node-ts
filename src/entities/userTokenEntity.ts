@@ -12,12 +12,14 @@ import {
 } from 'typeorm'
 
 import { User } from '~/entities/userEntity'
+import { PublicUser } from '~/entities/publicUserEntity'
 import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
 
 export enum EUserTokenTypeEntity {
   AUTH = 1,
   ACCOUUNT_ACTIVATION = 2,
   CHANGE_PASSWORD = 3,
+  AUTH_PUBLIC_USER = 4,
 }
 
 @Entity({ schema: 'system', name: 'userTokens' })
@@ -26,7 +28,10 @@ export class UserToken {
   id!: string
 
   @Column({ type: 'varchar' })
-  userId!: string
+  userId?: string
+
+  @Column({ type: 'varchar' })
+  publicUserId?: string
 
   @Column({ type: 'integer' })
   type!: EUserTokenTypeEntity
@@ -58,7 +63,14 @@ export class UserToken {
     (model) => model.userTokens
   )
   @JoinColumn({ name: 'userId' })
-  user!: User
+  user?: User
+
+  @ManyToOne(
+    () => PublicUser,
+    (model) => model.userTokens
+  )
+  @JoinColumn({ name: 'userId' })
+  publicUser?: PublicUser
 
   @AfterLoad()
   computeStatusText() {

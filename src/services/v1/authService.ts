@@ -219,7 +219,7 @@ export default {
 
       const user = await repository.findBy(User, {
         field: 'id',
-        value: userToken.userId,
+        value: userToken?.userId ?? '',
       }, trx)
 
       if (!user) throw new NotFound('User not found')
@@ -244,7 +244,7 @@ export default {
 
       await repository.updateBy(User, {
         field: 'id',
-        value: userToken.userId,
+        value: userToken?.userId ?? '',
       },
         {
           status: EUserStatusEntity.ACTIVE
@@ -329,7 +329,7 @@ export default {
 
       const user = await repository.findBy(User, {
         field: 'id',
-        value: userToken.userId,
+        value: userToken?.userId ?? '',
       }, trx)
       if (!user) throw new NotFound('User not found')
 
@@ -357,7 +357,7 @@ export default {
 
       await repository.updateBy(User, {
         field: 'id',
-        value: userToken.userId,
+        value: userToken?.userId ?? '',
       }, {
         password: hashedPassword
       }, trx)

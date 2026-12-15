@@ -15,6 +15,7 @@ import {
 import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
 import { Country } from '~/entities/countryEntity'
 import { Profile } from '~/entities/profileEntity'
+import { PublicUser } from '~/entities/publicUserEntity'
 
 @Entity({ schema: 'master', name: 'phoneCodes' })
 export class PhoneCode {
@@ -62,6 +63,12 @@ export class PhoneCode {
     (model) => model.phoneCode
   )
   profiles: Profile[]
+
+  @OneToMany(
+    () => PublicUser,
+    (model) => model.phoneCode
+  )
+  publicUsers: PublicUser[]
 
   static filterList(
     query: SelectQueryBuilder<PhoneCode>,

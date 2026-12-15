@@ -39,6 +39,7 @@ export class CreateFileTable1795056893788 implements MigrationInterface {
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`DROP TABLE "${this.tableSchema}"."${this.tableName}"`)
     }
 
 }

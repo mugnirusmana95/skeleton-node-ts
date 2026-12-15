@@ -11,10 +11,13 @@ import roleRoute from '~/routes/api/v1/roleRoute'
 import userRoute from '~/routes/api/v1/userRoute'
 import profileRoute from '~/routes/api/v1/profileRoute'
 import fileRoute from '~/routes/api/v1/fileRoute'
+import publicUserRoute from '~/routes/api/v1/publicUserRoute'
 
 const app = express()
 
 app.use('/auth', authRoute)
+
+app.use('/public-user', publicUserRoute)
 
 app.use(
   '/features',
