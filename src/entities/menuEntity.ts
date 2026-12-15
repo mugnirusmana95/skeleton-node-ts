@@ -1,0 +1,136 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  DeleteDateColumn,
+  AfterLoad,
+  SelectQueryBuilder,
+  ManyToOne,
+  OneToOne,
+  OneToMany,
+  JoinColumn
+} from 'typeorm'
+
+import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
+
+import { MenuCategory } from '~/entities/menuCategoryEntity'
+import { MenuMetaAssignment } from '~/entities/menuMetaAssignmentEntity'
+import { File } from '~/entities/fileEntity'
+import { OrderItem } from '~/entities/orderItemEntity'
+
+@Entity({ schema: 'master', name: 'menus' })
+export class Menu {
+  @PrimaryGeneratedColumn("uuid")
+  id!: string
+
+  @Column({ type: 'uuid' })
+  categoryId?: string
+
+  @Column({ type: 'uuid' })
+  fileId?: string
+
+  @Column({ type: 'varchar' })
+  name!: string
+
+  @Column({ type: 'text' })
+  description?: string
+
+  @Column({ type: 'integer' })
+  basePrice?: number
+
+  @Column({ type: 'boolean' })
+  isActive!: boolean
+
+  @CreateDateColumn({ type: 'timestamp' })
+  createdAt!: Date
+
+  @UpdateDateColumn({ type: 'timestamp' })
+  updatedAt!: Date
+
+  @DeleteDateColumn({ nullable: true, type: 'timestamp', select: false })
+  deletedAt?: Date
+
+  isDeleted?: boolean
+
+  @ManyToOne(
+    () => MenuCategory,
+    (model) => model.menus
+  )
+  @JoinColumn({ name: 'categoryId' })
+  menuCategory?: MenuCategory
+
+  @OneToOne(
+    () => File,
+    (model) => model.menu
+  )
+  @JoinColumn({ name: 'fileId' })
+  file?: File
+
+  @OneToMany(
+    () => MenuMetaAssignment,
+    (model) => model.menuMeta
+  )
+  menuMetaAssignments: MenuMetaAssignment[]
+
+  @OneToMany(
+    () => OrderItem,
+    (model) => model.menu
+  )
+  orderItems: OrderItem[]
+
+  @AfterLoad()
+  computeIsDeleted() {
+    if (typeof this.deletedAt === 'undefined' || !this.deletedAt) {
+      delete this.isDeleted
+    } else {
+      this.isDeleted = this.deletedAt ? true : false
+    }
+  }
+
+  static filterList(
+    query: SelectQueryBuilder<Menu>,
+    params: TParsedParams
+  ): SelectQueryBuilder<Menu> {
+    const { statusDelete, search, orderBy } = params
+
+    if (statusDelete === EStatusDelete.WITH || statusDelete === EStatusDelete.ONLY) {
+      query
+        .withDeleted()
+        .addSelect('menu.deletedAt')
+    }
+
+    if (statusDelete === EStatusDelete.ONLY) {
+      query.andWhere('menu.deletedAt IS NOT NULL')
+    }
+
+    if (search) {
+      query.andWhere(`menu.name ILIKE :search`, { search: `%${search}%` })
+    }
+
+    if (orderBy && orderBy.length > 0) {
+      for (const item of orderBy) {
+        const columnMap: Record<string, string> = {
+          name: 'menu.name',
+          price: 'menu.basePrice',
+          createdAt: 'menu.createdAt',
+          updatedAt: 'menu.updatedAt',
+        }
+
+        const column = columnMap[item.column]
+
+        if (column) {
+          query.addOrderBy(
+            column,
+            item.direction.toUpperCase() as 'ASC' | 'DESC',
+          )
+        }
+      }
+    } else {
+      query.addOrderBy('menu.updatedAt', 'DESC')
+    }
+
+    return query
+  }
+}

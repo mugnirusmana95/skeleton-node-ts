@@ -7,6 +7,7 @@ import {
   DeleteDateColumn,
   AfterLoad,
   ManyToOne,
+  OneToOne,
   JoinColumn,
   SelectQueryBuilder
 } from 'typeorm'
@@ -14,6 +15,7 @@ import {
 import { EStatusDelete, TOrderDirectionType, TParsedParams } from '~/helpers/paramHelper'
 
 import { User } from '~/entities/userEntity'
+import { Menu } from '~/entities/menuEntity'
 
 @Entity({ schema: 'storage', name: 'files' })
 export class File {
@@ -78,6 +80,12 @@ export class File {
   )
   @JoinColumn({ name: 'createdBy' })
   createdByUser?: User
+
+  @OneToOne(
+    () => Menu,
+    (model) => model.file
+  )
+  menu!: Menu
 
   static filterList(
     query: SelectQueryBuilder<File>,

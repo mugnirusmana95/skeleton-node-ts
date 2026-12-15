@@ -21,4 +21,5 @@ export const AppDataSource = new DataSource({
   logging: false,
   entities: [getPath('entities')],
   migrations: [getPath('migrations')],
+  subscribers: [getPath('subscribers')]
 })

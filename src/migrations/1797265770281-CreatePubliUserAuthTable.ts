@@ -21,13 +21,11 @@ export class CreatePubliUserAuthTable1797265770281 implements MigrationInterface
 
                 CONSTRAINT "PK_${this.tableName}_id"
                     PRIMARY KEY ("id"),
-
                 CONSTRAINT "FK_${this.tableName}_publicUsers_publicUserId"
                     FOREIGN KEY ("publicUserId")
                     REFERENCES "public"."publicUsers"("id")
                     ON DELETE CASCADE
                     ON UPDATE CASCADE,
-
                 CONSTRAINT "FK_${this.tableName}_tables_tableId"
                     FOREIGN KEY ("tableId")
                     REFERENCES "master"."tables"("id")

@@ -15,6 +15,7 @@ import {
 import { PublicUserAuth } from '~/entities/publicUserAuthEntity'
 import { UserToken } from '~/entities/userTokenEntity'
 import { PhoneCode } from '~/entities/phoneCodeEntity'
+import { Order } from '~/entities/orderEntity'
 import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
 
 @Entity({ schema: 'public', name: 'publicUsers' })
@@ -63,6 +64,12 @@ export class PublicUser {
     (publicUserAuth) => publicUserAuth.publicUser
   )
   publicUserAuths!: PublicUserAuth[]
+
+  @OneToMany(
+    () => Order,
+    (model) => model.table
+  )
+  orders: Order[]
 
   @AfterLoad()
   computeIsDeleted() {

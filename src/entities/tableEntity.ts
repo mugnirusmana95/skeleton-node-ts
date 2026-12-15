@@ -12,8 +12,9 @@ import {
   SelectQueryBuilder
 } from 'typeorm'
 
-import { PublicUserAuth } from '~/entities/publicUserAuthEntity'
 import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
+import { PublicUserAuth } from '~/entities/publicUserAuthEntity'
+import { Order } from '~/entities/orderEntity'
 
 @Entity({ schema: 'master', name: 'tables' })
 export class Table {
@@ -42,9 +43,15 @@ export class Table {
 
   @OneToMany(
     () => PublicUserAuth,
-    (publicUserAuth) => publicUserAuth.table
+    (model) => model.table
   )
   publicUserAuths!: PublicUserAuth[]
+
+  @OneToMany(
+    () => Order,
+    (model) => model.table
+  )
+  orders: Order[]
 
   @AfterLoad()
   computeIsDeleted() {
