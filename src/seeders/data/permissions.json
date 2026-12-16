@@ -12,10 +12,6 @@
     "name": "View Data"
   },
   {
-    "code": "edit",
-    "name": "Edit Data"
-  },
-  {
     "code": "update",
     "name": "Update Data"
   },

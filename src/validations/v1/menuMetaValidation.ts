@@ -7,6 +7,79 @@ import { MenuMetaOption } from '~/entities/menuMetaOptionEntity'
 export type TCreateMenuMetaBody = z.infer<typeof createMenuMetaSchema>
 export type TUpdateMenuMetaBody = z.infer<typeof updateMenuMetaSchema>
 
+const validateOptionSequences = async (
+  options: {
+    id?: string | null
+    sequence: number
+  }[],
+  menuMetaId?: string
+) => {
+  const issues: {
+    index: number
+    message: string
+  }[] = []
+
+  const sequenceMap = new Map<number, number[]>()
+
+  for (const [index, item] of options.entries()) {
+    const indexes = sequenceMap.get(item.sequence) ?? []
+    indexes.push(index)
+    sequenceMap.set(item.sequence, indexes)
+  }
+
+  for (const [sequence, indexes] of sequenceMap) {
+    if (indexes.length > 1) {
+      indexes.forEach((index) => {
+        issues.push({
+          index,
+          message: 'Option sequence already exists',
+        })
+      })
+
+      continue
+    }
+  }
+
+  if (!menuMetaId) {
+    return issues
+  }
+
+  const incomingOptionIds = new Set(
+    options.flatMap((item) => item.id ? [item.id] : [])
+  )
+
+  const existingOptions = await repository.get(MenuMetaOption, {
+    where: {
+      condition: `
+        menuMetaOption.menuMetaId = :menuMetaId
+      `,
+      value: {
+        menuMetaId,
+      },
+    },
+    withDeleted: true,
+  })
+
+  const remainingOptions = existingOptions.filter(
+    (item) => !incomingOptionIds.has(item.id)
+  )
+
+  for (const [index, item] of options.entries()) {
+    const sequenceExist = remainingOptions.some(
+      (existing) => existing.sequence === item.sequence
+    )
+
+    if (sequenceExist) {
+      issues.push({
+        index,
+        message: 'Option sequence already exists',
+      })
+    }
+  }
+
+  return issues
+}
+
 const createMenuMetaSchema = z.object({
   name: z
     .string('Name must be a string')
@@ -24,38 +97,55 @@ const createMenuMetaSchema = z.object({
         .number('Option additional price must be a number')
         .refine((value) => !Number.isNaN(value), 'Option additional price is required'),
 
+      sequence: z
+        .number('Option sequence must be a number')
+        .int('Option sequence must be an integer')
+        .min(1, 'Option sequence must be at least 1'),
+
       isActive: z.boolean().optional().default(true),
     })
   )
+    .min(1, 'Options is required')
+    .max(20, 'Maximal optis is 20 row data')
 }).superRefine(async (data, ctx) => {
-  const { name, options } = data
-
   const nameExist = await repository.findBy(MenuMeta, {
     field: 'name',
-    value: name,
-    withDeleted: true
+    value: data.name,
+    withDeleted: true,
   })
+
   if (nameExist) {
     ctx.addIssue({
       code: 'custom',
       path: ['name'],
-      message: `Name already exist`,
+      message: 'Name already exists',
     })
   }
 
-  for (const [index, item] of options.entries()) {
+  for (const [index, item] of data.options.entries()) {
     const nameExist = await repository.findBy(MenuMetaOption, {
       field: 'name',
       value: item.name,
-      withDeleted: true
+      withDeleted: true,
     })
+
     if (nameExist) {
       ctx.addIssue({
         code: 'custom',
         path: ['options', index, 'name'],
-        message: `Option name already exist`,
+        message: 'Option name already exists',
       })
     }
+  }
+
+  const sequenceIssues = await validateOptionSequences(data.options)
+
+  for (const issue of sequenceIssues) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['options', issue.index, 'sequence'],
+      message: issue.message,
+    })
   }
 })
 
@@ -80,52 +170,77 @@ const updateMenuMetaSchema = z.object({
         .number('Option additional price must be a number')
         .refine((value) => !Number.isNaN(value), 'Option additional price is required'),
 
+      sequence: z
+        .number('Option sequence must be a number')
+        .int('Option sequence must be an integer')
+        .min(1, 'Option sequence must be at least 1'),
+
       isActive: z.boolean().optional().default(true),
     })
   )
+    .min(1, 'Options is required')
+    .max(20, 'Maximal optis is 20 row data')
 }).superRefine(async (data, ctx) => {
   const { id, name, options } = data
+
   const nameExist = await repository.findByExceptBy(
     MenuMeta,
-    { field: 'name', value: name, withDeleted: true },
-    { field: 'id', value: id },
+    {
+      field: 'name',
+      value: name,
+      withDeleted: true,
+    },
+    {
+      field: 'id',
+      value: id,
+    },
   )
 
   if (nameExist) {
     ctx.addIssue({
       code: 'custom',
       path: ['name'],
-      message: `Name already exist`,
+      message: 'Name already exists',
     })
   }
 
   for (const [index, item] of options.entries()) {
-    if (item.id) {
-      const nameExist = await repository.findByExceptBy(
+    const nameExist = item.id
+      ? await repository.findByExceptBy(
         MenuMetaOption,
-        { field: 'name', value: item.name, withDeleted: true },
-        { field: 'id', value: item.id },
+        {
+          field: 'name',
+          value: item.name,
+          withDeleted: true,
+        },
+        {
+          field: 'id',
+          value: item.id,
+        },
       )
-      if (nameExist) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['options', index, 'name'],
-          message: `Option name already exist`,
-        })
-      }
-    } else {
-      const nameExist = await repository.findBy(
-        MenuMetaOption,
-        { field: 'name', value: item.name, withDeleted: true },
-      )
-      if (nameExist) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['options', index, 'name'],
-          message: `Option name already exist`,
-        })
-      }
+      : await repository.findBy(MenuMetaOption, {
+        field: 'name',
+        value: item.name,
+        withDeleted: true,
+      })
+
+    if (nameExist) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['options', index, 'name'],
+        message: 'Option name already exists',
+      })
     }
+  }
+
+  const sequenceIssues = await validateOptionSequences(options, id)
+
+  for (const issue of sequenceIssues) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['options', issue.index, 'sequence'],
+      message: issue.message,
+    })
   }
 })
 

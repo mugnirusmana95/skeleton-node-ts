@@ -19,7 +19,7 @@ const app = express()
 
 app.use('/auth', authRoute)
 
-app.use('/public-user', publicUserRoute)
+app.use('/fe/public-user', publicUserRoute)
 
 app.use(
   '/features',

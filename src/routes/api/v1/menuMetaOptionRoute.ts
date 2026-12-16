@@ -11,9 +11,16 @@ const app = express()
 
 app.get(
   '/',
-  // permissionMiddleware('menu-meta-option.index'),
+  // permissionMiddleware('menumetaoption.index'),
   validate(defaultPaginationAndDetailValdation.listPaginationSchema, 'query'),
   menuMetaOptionController.getList
+)
+
+app.delete(
+  '/:id',
+  // permissionMiddleware('menumetaoption.delete'),
+  validate(defaultPaginationAndDetailValdation.detailIdSchema, 'params'),
+  menuMetaOptionController.delete
 )
 
 export default app

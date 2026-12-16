@@ -11,5 +11,17 @@ export default {
       data,
       message: 'Success',
     })
-  }
+  },
+
+  delete: async (req: Req, res: Res) => {
+    const id = String(req.params.id)
+    const permanentDelete = req.body.permanentDelete === true ? true : false
+    const data = await menuMetaOptionService.delete(id, permanentDelete)
+
+    return response(res, {
+      status: 200,
+      data,
+      message: 'Success',
+    })
+  },
 }

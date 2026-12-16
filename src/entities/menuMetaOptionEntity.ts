@@ -23,13 +23,16 @@ export class MenuMetaOption {
   id!: string
 
   @Column({ type: 'uuid' })
-  menuMetaId: string
+  menuMetaId: string | null
 
   @Column({ type: 'varchar' })
   name!: string
 
   @Column({ type: 'integer' })
   additionalPrice: number
+
+  @Column({ type: 'integer' })
+  sequence: number
 
   @Column({ type: 'boolean' })
   isActive!: boolean

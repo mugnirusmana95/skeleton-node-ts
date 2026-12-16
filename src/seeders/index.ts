@@ -13,6 +13,8 @@ import { insertIndonesianRegionalSeeder } from '~/seeders/insertIndonesianRegion
 dotenv.config()
 
 export const runSeeders = async () => {
+  const runningSeederRegion = process.env.RUNNING_SEEDER_REGION === 'true'
+
   const startTime = Date.now()
 
   try {
@@ -46,13 +48,15 @@ export const runSeeders = async () => {
     await insertUserSeeder()
     console.log('✅ insertUserSeeder finish.\n')
 
-    console.log('[6]. Seeding insertCountryAndPhoneCodesSeeder...')
-    await insertCountryAndPhoneCodesSeeder()
-    console.log('✅ insertCountryAndPhoneCodesSeeder finish.\n')
+    if (runningSeederRegion) {
+      console.log('[6]. Seeding insertCountryAndPhoneCodesSeeder...')
+      await insertCountryAndPhoneCodesSeeder()
+      console.log('✅ insertCountryAndPhoneCodesSeeder finish.\n')
 
-    console.log('[7]. Seeding insertIndonesianRegionalSeeder...')
-    await insertIndonesianRegionalSeeder()
-    console.log('✅ insertIndonesianRegionalSeeder finish.\n')
+      console.log('[7]. Seeding insertIndonesianRegionalSeeder...')
+      await insertIndonesianRegionalSeeder()
+      console.log('✅ insertIndonesianRegionalSeeder finish.\n')
+    }
 
     const duration = (Date.now() - startTime) / 1000
     const durationFixed = Number(duration.toFixed(0))

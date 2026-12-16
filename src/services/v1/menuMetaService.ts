@@ -30,6 +30,7 @@ export default {
         payloadMenuMetaOptions.push({
           menuMetaId: menuMeta.id,
           name: item.name,
+          sequence: item.sequence,
           additionalPrice: item.additionalPrice,
           isActive: item.isActive
         })
@@ -70,6 +71,8 @@ export default {
     return await AppDataSource.transaction(async (trx) => {
       const { name, isActive, options } = payload
 
+      await trx.query(`SET CONSTRAINTS "master"."UQ_menuMetaOptions_menuMetaId_sequence" DEFERRED`)
+
       await repository.updateBy(
         MenuMeta,
         { field: 'id', value: id },
@@ -89,16 +92,15 @@ export default {
 
       const payloadMenuMetaOptionsCreate = []
       const payloadMenuMetaOptionsUpdate: TUpdateManyByItem<MenuMetaOption>[] = []
+      const payloadMenuMetaOptionsRemoveRelation: TUpdateManyByItem<MenuMetaOption>[] = []
 
       for (const item of options) {
         if (item.id) {
           payloadMenuMetaOptionsUpdate.push({
-            filter: {
-              field: 'id',
-              value: item.id,
-            },
+            filter: { field: 'id', value: item.id },
             payload: {
               name: item.name,
+              sequence: item.sequence,
               additionalPrice: item.additionalPrice,
               isActive: item.isActive,
             },
@@ -107,8 +109,30 @@ export default {
           payloadMenuMetaOptionsCreate.push({
             menuMetaId: menuMeta.id,
             name: item.name,
+            sequence: item.sequence,
             additionalPrice: item.additionalPrice,
             isActive: item.isActive,
+          })
+        }
+      }
+
+      const existingOptions = await repository.getBy(
+        MenuMetaOption,
+        { field: 'menuMetaId', value: menuMeta.id },
+        trx
+      )
+
+      const incomingOptionIds = new Set(
+        options.flatMap((item) => item.id ? [item.id] : [])
+      )
+
+      for (const item of existingOptions) {
+        if (!incomingOptionIds.has(item.id)) {
+          payloadMenuMetaOptionsRemoveRelation.push({
+            filter: { field: 'id', value: item.id },
+            payload: {
+              menuMetaId: null,
+            },
           })
         }
       }
@@ -125,6 +149,14 @@ export default {
         await repository.createMany(
           MenuMetaOption,
           payloadMenuMetaOptionsCreate,
+          trx
+        )
+      }
+
+      if (payloadMenuMetaOptionsRemoveRelation.length > 0) {
+        await repository.updateManyBy(
+          MenuMetaOption,
+          payloadMenuMetaOptionsRemoveRelation,
           trx
         )
       }

@@ -515,14 +515,14 @@ export const deleteBy = async <T extends ObjectLiteral, K extends TStringKey<T>>
   trx?: EntityManager
 ): Promise<UpdateResult | DeleteResult> => {
   const { field, value, permanentDelete } = params
+  const repoData = getRepo(target, trx)
+  const payload = { [field]: value } as FindOptionsWhere<T>
+
   if (permanentDelete) {
-    return getRepo(target, trx).delete({
-      [field]: value,
-    } as FindOptionsWhere<T>)
+    return repoData.delete(payload)
   }
-  return getRepo(target, trx).softDelete({
-    [field]: value,
-  } as FindOptionsWhere<T>)
+
+  return repoData.softDelete(payload)
 }
 
 export const getListPaginate = async <T extends ObjectLiteral>(

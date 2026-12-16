@@ -12,28 +12,28 @@ const app = express()
 
 app.get(
   '/',
-  // permissionMiddleware('menu-meta.index'),
+  // permissionMiddleware('menumeta.index'),
   validate(defaultPaginationAndDetailValdation.listPaginationSchema, 'query'),
   menuMetaController.getList
 )
 
 app.post(
   '/',
-  // permissionMiddleware('menu-meta.create'),
+  // permissionMiddleware('menumeta.create'),
   validate(menuMetaValidation.createMenuMetaSchema),
   menuMetaController.create
 )
 
 app.get(
   '/:id',
-  // permissionMiddleware('menu-meta.show'),
+  // permissionMiddleware('menumeta.show'),
   validate(defaultPaginationAndDetailValdation.detailIdSchema, 'params'),
   menuMetaController.show
 )
 
 app.put(
   '/:id',
-  // permissionMiddleware('menu-meta.update'),
+  // permissionMiddleware('menumeta.update'),
   validate(defaultPaginationAndDetailValdation.detailIdSchema, 'params'),
   validate(menuMetaValidation.updateMenuMetaSchema, 'req'),
   menuMetaController.update

@@ -34,5 +34,45 @@
   {
     "code": "phonecode",
     "name": "Phone Code"
+  },
+  {
+    "code": "publicuser",
+    "name": "Public User"
+  },
+  {
+    "code": "table",
+    "name": "Table"
+  },
+  {
+    "code": "menucategory",
+    "name": "Menu Category"
+  },
+  {
+    "code": "menu",
+    "name": "Menu"
+  },
+  {
+    "code": "menumeta",
+    "name": "Menu Meta"
+  },
+  {
+    "code": "menumetaoption",
+    "name": "Menu Meta Option"
+  },
+  {
+    "code": "menumetaassignment",
+    "name": "Menu Meta Assignment"
+  },
+  {
+    "code": "order",
+    "name": "Order"
+  },
+  {
+    "code": "orderitem",
+    "name": "Order Item"
+  },
+  {
+    "code": "orderitemoption",
+    "name": "Order Item Option"
   }
 ]

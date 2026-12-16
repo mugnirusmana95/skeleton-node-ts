@@ -8,8 +8,16 @@
     "name": "Admin"
   },
   {
-    "code": "staff",
-    "name": "Staff"
+    "code": "chef",
+    "name": "Chef"
+  },
+  {
+    "code": "cashier",
+    "name": "Cashier"
+  },
+  {
+    "code": "waiter",
+    "name": "Waiter"
   },
   {
     "code": "user",
