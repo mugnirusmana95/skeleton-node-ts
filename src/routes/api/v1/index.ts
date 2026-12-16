@@ -12,6 +12,8 @@ import userRoute from '~/routes/api/v1/userRoute'
 import profileRoute from '~/routes/api/v1/profileRoute'
 import fileRoute from '~/routes/api/v1/fileRoute'
 import publicUserRoute from '~/routes/api/v1/publicUserRoute'
+import menuMetaRoute from '~/routes/api/v1/menuMetaRoute'
+import menuMetaOptionRoute from '~/routes/api/v1/menuMetaOptionRoute'
 
 const app = express()
 
@@ -68,6 +70,16 @@ app.use(
 app.use(
   '/files',
   fileRoute,
+)
+
+app.use(
+  '/menu-meta',
+  menuMetaRoute
+)
+
+app.use(
+  '/menu-meta-options',
+  menuMetaOptionRoute
 )
 
 export default app

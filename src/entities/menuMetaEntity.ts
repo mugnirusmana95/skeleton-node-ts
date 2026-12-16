@@ -16,7 +16,7 @@ import { MenuMetaOption } from '~/entities/menuMetaOptionEntity'
 import { MenuMetaAssignment } from '~/entities/menuMetaAssignmentEntity'
 import { OrderItemOption } from '~/entities/orderItemOptionEntity'
 
-@Entity({ schema: 'master', name: 'menuMeta' })
+@Entity({ schema: 'master', name: 'menuMetas' })
 export class MenuMeta {
   @PrimaryGeneratedColumn("uuid")
   id!: string
@@ -69,12 +69,16 @@ export class MenuMeta {
     query: SelectQueryBuilder<MenuMeta>,
     params: TParsedParams
   ): SelectQueryBuilder<MenuMeta> {
-    const { statusDelete, search, orderBy } = params
+    const { statusDelete, search, isActive, orderBy } = params
+
+    query
+      .leftJoinAndSelect('menuMeta.menuMetaOptions', 'menuMetaOptions')
 
     if (statusDelete === EStatusDelete.WITH || statusDelete === EStatusDelete.ONLY) {
       query
         .withDeleted()
         .addSelect('menuMeta.deletedAt')
+        .addSelect('menuMetaOptions.deletedAt')
     }
 
     if (statusDelete === EStatusDelete.ONLY) {
@@ -83,6 +87,10 @@ export class MenuMeta {
 
     if (search) {
       query.andWhere(`menuMeta.name ILIKE :search`, { search: `%${search}%` })
+    }
+
+    if (isActive !== undefined) {
+      query.andWhere(`menuMeta.isActive = :isActive`, { isActive })
     }
 
     if (orderBy && orderBy.length > 0) {
@@ -105,6 +113,8 @@ export class MenuMeta {
     } else {
       query.addOrderBy('menuMeta.updatedAt', 'DESC')
     }
+
+    query.addOrderBy('menuMetaOptions.createdAt', 'ASC')
 
     return query
   }

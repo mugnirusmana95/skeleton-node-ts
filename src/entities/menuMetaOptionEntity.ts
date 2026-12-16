@@ -71,12 +71,15 @@ export class MenuMetaOption {
     query: SelectQueryBuilder<MenuMetaOption>,
     params: TParsedParams
   ): SelectQueryBuilder<MenuMetaOption> {
-    const { statusDelete, search, orderBy } = params
+    const { statusDelete, search, orderBy, isActive } = params
+
+    query.leftJoinAndSelect('menuMetaOption.menuMeta', 'menuMeta')
 
     if (statusDelete === EStatusDelete.WITH || statusDelete === EStatusDelete.ONLY) {
       query
         .withDeleted()
         .addSelect('menuMetaOption.deletedAt')
+        .addSelect('menuMeta.deletedAt')
     }
 
     if (statusDelete === EStatusDelete.ONLY) {
@@ -85,6 +88,10 @@ export class MenuMetaOption {
 
     if (search) {
       query.andWhere(`menuMetaOption.name ILIKE :search`, { search: `%${search}%` })
+    }
+
+    if (isActive !== undefined) {
+      query.andWhere(`menuMetaOption.isActive = :isActive`, { isActive })
     }
 
     if (orderBy && orderBy.length > 0) {

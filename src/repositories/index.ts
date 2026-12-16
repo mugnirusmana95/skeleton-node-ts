@@ -25,6 +25,7 @@ import entityHelper, {
 } from '~/helpers/entityHelper'
 import { TParsedParams } from '~/helpers/paramHelper'
 import { paginate, TResGetListPaginate } from '~/helpers/paginationHelper'
+import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity'
 
 export type { TResGetListPaginate } from '~/helpers/paginationHelper'
 export type TResFind<T> = Promise<T | null>
@@ -36,6 +37,32 @@ export type TPaginateOptions<T extends ObjectLiteral = ObjectLiteral> = {
   columnMap?: Record<string, string>
   defaultOrderBy?: { column: string; direction: 'ASC' | 'DESC' }
   customFilter?: (query: SelectQueryBuilder<T>) => void
+}
+
+type TUpdateManyFilter = {
+  condition: string
+  value?: Record<string, unknown>
+}
+
+type TUpdateManyByFilter<T extends ObjectLiteral, K extends TStringKey<T>> = {
+  field: K
+  value: T[K]
+}
+
+type TUpdateManyItem<T extends ObjectLiteral> = {
+  filter: TUpdateManyFilter
+  payload: Partial<T>
+}
+
+export type TUpdateManyByItem<
+  T extends ObjectLiteral,
+  K extends keyof T = keyof T
+> = {
+  filter: {
+    field: K
+    value: T[K]
+  }
+  payload: Partial<T>
 }
 
 const getRepo = <T extends ObjectLiteral>(
@@ -136,17 +163,19 @@ export const findBy = async <T extends ObjectLiteral, K extends TStringKey<T>>(
     TDynamicFieldValueWithAddSelect<T, K> &
     TDynamicFieldValueWithRelation<T, K> &
     TDynamicFieldValueWithDeleted<T, K> &
+    TDynamicFieldValueWithOrderBy<T, K> &
     TDynamicFieldValueWithGroupBy<T, K>,
   trx?: EntityManager
 ): Promise<T | null> => {
   const alias = getAlias(target, trx)
-  const { field, value, withSelect, withAddSelect, withRelation, withDeleted, withGroupBy } = params
+  const { field, value, withSelect, withAddSelect, withRelation, withDeleted, withOrderBy, withGroupBy } = params
   const query = getRepo(target, trx).createQueryBuilder(alias)
 
   entityHelper.select(query, withSelect)
   entityHelper.addSelect(query, withAddSelect)
   entityHelper.with(query, withRelation, withDeleted, !!withSelect)
   entityHelper.withDeleted(query, getDeletedAtColumn(target, alias, trx), withDeleted)
+  entityHelper.orderBy(query, withOrderBy)
   entityHelper.groupBy(query, withGroupBy)
 
   query.where(`${alias}.${String(field)} = :value`, { value })
@@ -375,6 +404,81 @@ export const updateBy = async <T extends ObjectLiteral, K extends TStringKey<T>>
   )
 }
 
+export const updateMany = async <T extends ObjectLiteral>(
+  target: EntityTarget<T>,
+  data: TUpdateManyItem<T>[],
+  trx?: EntityManager
+): Promise<UpdateResult[]> => {
+  if (data.length === 0) {
+    return []
+  }
+
+  const repo = getRepo(target, trx)
+
+  const results: UpdateResult[] = []
+
+  for (const item of data) {
+    const { filter, payload } = item
+
+    if (!filter.condition) {
+      throw new InternalServer('Update condition cannot be empty')
+    }
+
+    if (Object.keys(payload).length === 0) {
+      throw new InternalServer('Data cannot be empty')
+    }
+
+    const result = await repo
+      .createQueryBuilder()
+      .update(target)
+      .set(payload as QueryDeepPartialEntity<T>)
+      .where(filter.condition, filter.value)
+      .execute()
+
+    results.push(result)
+  }
+
+  return results
+}
+
+export const updateManyBy = async <
+  T extends ObjectLiteral,
+  K extends TStringKey<T>
+>(
+  target: EntityTarget<T>,
+  data: TUpdateManyByItem<T, K>[],
+  trx?: EntityManager
+): Promise<UpdateResult[]> => {
+  if (data.length === 0) {
+    return []
+  }
+
+  const repo = getRepo(target, trx)
+
+  const results: UpdateResult[] = []
+
+  for (const item of data) {
+    const { filter, payload } = item
+
+    if (Object.keys(payload).length === 0) {
+      throw new InternalServer('Data cannot be empty')
+    }
+
+    const result = await repo
+      .createQueryBuilder()
+      .update(target)
+      .set(payload as QueryDeepPartialEntity<T>)
+      .where(`${String(filter.field)} = :value`, {
+        value: filter.value,
+      })
+      .execute()
+
+    results.push(result)
+  }
+
+  return results
+}
+
 export const deleted = async <T extends ObjectLiteral>(
   target: EntityTarget<T>,
   params: TDynamicQueryDeleteOptions,
@@ -459,6 +563,8 @@ export const repository = {
   createMany,
   update,
   updateBy,
+  updateMany,
+  updateManyBy,
   deleted,
   deleteBy,
   getListPaginate,
