@@ -11,7 +11,7 @@ export class CreateTableTable1797260315485 implements MigrationInterface {
                 "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
                 
                 "name" varchar NOT NULL,
-                "seat" int NULL,
+                "seat" integer NULL,
                 "isActive" boolean NOT NULL DEFAULT true,
                 "description" text NULL,
 

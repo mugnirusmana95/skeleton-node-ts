@@ -16,7 +16,7 @@ export class CreateFileTable1795056893788 implements MigrationInterface {
                 "originalFileName" varchar NOT NULL,
                 "extension" varchar NOT NULL,
                 "mimeType" varchar NOT NULL,
-                "size" bigint NOT NULL,
+                "size" BIGINT NOT NULL,
                 "path" varchar NOT NULL,
                 "isActive" boolean NOT NULL DEFAULT true,
                 "checksum" varchar NOT NULL,

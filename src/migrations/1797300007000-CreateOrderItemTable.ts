@@ -16,7 +16,7 @@ export class CreateOrderItemTable1797300007000 implements MigrationInterface {
                 "menuId" uuid NULL,
                 "menuName" varchar NOT NULL,
                 "basePrice" integer NOT NULL,
-                "qty" int NOT NULL,
+                "qty" integer NOT NULL,
                 "status" integer NOT NULL DEFAULT 1,
                 "note" text NULL,
 
