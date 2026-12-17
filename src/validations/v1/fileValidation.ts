@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { orderByRegex, EStatusDelete, allowedTextStatusDelete, ALLOWED_LIMITS } from '~/helpers/paramHelper'
 import { MIME, MAX_FILE_SIZE } from "~/configs/upload"
+import { booleanSchema } from '~/validations/v1/globalValidation'
 
 const MB = 1024 * 1024
 
@@ -116,7 +117,7 @@ const detailFileSchema = z.object({
 const activationFileSchema = z.object({
   id: z.uuid('Id must be a valid UUID'),
 
-  isActive: z.boolean().optional().default(true),
+  isActive: booleanSchema({ defaultValue: true, nullable: true }),
 })
 
 export default {

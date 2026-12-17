@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { imageFile } from '~/validations/v1/fileValidation'
+import { booleanSchema } from '~/validations/v1/globalValidation'
 import repository from '~/repositories'
 import { MenuCategory } from '~/entities/menuCategoryEntity'
 
@@ -17,15 +18,7 @@ const createMenuCategorySchema = z.object({
 
   image: imageFile.optional().nullable(),
 
-  isActive: z.preprocess(
-    (value) => {
-      if (value === 'true') return true
-      if (value === 'false') return false
-
-      return value
-    },
-    z.boolean().default(true)
-  ),
+  isActive: booleanSchema({ defaultValue: true, nullable: true }),
 
   description: z
     .string('Description must be a string')
@@ -76,15 +69,7 @@ const updateMenuCategorySchema = z.object({
 
   image: imageFile.optional().nullable(),
 
-  isActive: z.preprocess(
-    (value) => {
-      if (value === 'true') return true
-      if (value === 'false') return false
-
-      return value
-    },
-    z.boolean().default(true)
-  ),
+  isActive: booleanSchema({ defaultValue: true, nullable: true }),
 
   description: z
     .string('Description must be a string')

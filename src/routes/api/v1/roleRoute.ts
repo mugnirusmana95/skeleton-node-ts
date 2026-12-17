@@ -6,6 +6,7 @@ import { permissionMiddleware } from '~/middlewares/permissionMiddleware'
 import { validate } from '~/middlewares/validationMiddleware'
 
 import roleValidation from '~/validations/v1/roleValidation'
+import globalValidation from '~/validations/v1/globalValidation'
 
 const app = express()
 
@@ -48,14 +49,8 @@ app.delete(
   '/:id',
   permissionMiddleware('role.delete'),
   validate(roleValidation.detailRoleSchema, 'params'),
+  validate(globalValidation.deleteSchema, 'body'),
   roleController.delete
-)
-
-app.delete(
-  '/permanent/:id',
-  permissionMiddleware('su', 'role'),
-  validate(roleValidation.detailRoleSchema, 'params'),
-  roleController.permanentDelete
 )
 
 export default app

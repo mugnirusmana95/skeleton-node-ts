@@ -34,16 +34,6 @@ export default {
     })
   },
 
-  getByStatus: async (req: Req, res: Res) => {
-    const data = await userService.getByStatus(1)
-
-    return response(res, {
-      status: 200,
-      data,
-      message: 'Success',
-    })
-  },
-
   update: async (req: Req, res: Res) => {
     const id = String(req.params?.id)
     const paylaod = req.body
@@ -81,7 +71,8 @@ export default {
 
   delete: async (req: Req, res: Res) => {
     const id = String(req.params?.id)
-    const data = await userService.delete(id)
+    const permanentDelete = req.body.permanentDelete
+    const data = await userService.delete(id, permanentDelete)
 
     return response(res, {
       status: 200,
@@ -89,15 +80,4 @@ export default {
       message: 'Success',
     })
   },
-
-  permanentDelete: async (req: Req, res: Res) => {
-    const id = String(req.params?.id)
-    const data = await userService.permanentDelete(id)
-
-    return response(res, {
-      status: 200,
-      data,
-      message: 'Success',
-    })
-  }
 }

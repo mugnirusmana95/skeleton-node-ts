@@ -30,13 +30,6 @@ app.get(
   userController.getDetail
 )
 
-app.get(
-  '/status/:id',
-  permissionMiddleware('user.view'),
-  validate(userValidation.detailUserSchema, 'params'),
-  userController.getByStatus
-)
-
 app.patch(
   '/:id',
   permissionMiddleware('user.update'),
@@ -65,13 +58,6 @@ app.delete(
   permissionMiddleware('user.delete'),
   validate(userValidation.detailUserSchema, 'params'),
   userController.delete
-)
-
-app.delete(
-  '/permanent/:id',
-  permissionMiddleware('su', 'role'),
-  validate(userValidation.detailUserSchema, 'params'),
-  userController.permanentDelete
 )
 
 export default app

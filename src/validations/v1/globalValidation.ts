@@ -4,6 +4,34 @@ import { orderByRegex, EStatusDelete, allowedTextStatusDelete, ALLOWED_LIMITS } 
 
 export type TListPaginationQuery = z.infer<typeof listPaginationSchema>
 export type TDetailIdParams = z.infer<typeof detailIdSchema>
+export type TDeleteBody = z.infer<typeof deleteSchema>
+
+export const booleanSchema = ({
+  defaultValue = true,
+  nullable = false,
+}: {
+  defaultValue: boolean
+  nullable?: boolean
+}) => {
+  const schema = z.preprocess(
+    (value) => {
+      if (typeof value === 'boolean') return value
+
+      if (value === 'true') return true
+
+      if (
+        value === '' ||
+        value === 'false' ||
+        value === 'null'
+      ) return false
+
+      return false
+    },
+    z.boolean().nullable().default(defaultValue)
+  )
+
+  return nullable ? schema.nullable().optional() : schema
+}
 
 const listPaginationSchema = z.object({
   page: z.coerce
@@ -46,7 +74,12 @@ const detailIdSchema = z.object({
   id: z.uuid('Id must be a valid UUID')
 })
 
+const deleteSchema = z.object({
+  permanentDelete: booleanSchema({ defaultValue: true, nullable: false })
+})
+
 export default {
   listPaginationSchema,
   detailIdSchema,
+  deleteSchema,
 }

@@ -4,6 +4,7 @@ import { orderByRegex, EStatusDelete, allowedTextStatusDelete, ALLOWED_LIMITS } 
 
 import repository from '~/repositories'
 import { FeatureAction } from '~/entities/featureActionEntity'
+import { booleanSchema } from '~/validations/v1/globalValidation'
 
 export type TListFeatureActionQuery = z.infer<typeof listFeatureActionSchema>
 export type TCreateFeatureActionBody = z.infer<typeof createFeatureActionSchema>
@@ -56,7 +57,7 @@ const createFeatureActionSchema = z.object({
     .string('Name is required')
     .min(1, 'Name minimum 1'),
 
-  isActive: z.boolean().optional().default(true),
+  isActive: booleanSchema({ defaultValue: true, nullable: true }),
 }).superRefine(async (data, ctx) => {
   const { code, name } = data
 
@@ -102,7 +103,7 @@ const updateFeatureActionSchema = z.object({
     .string('Name is required')
     .min(1, 'Name minimum 1'),
 
-  isActive: z.boolean().optional(),
+  isActive: booleanSchema({ defaultValue: true, nullable: true }),
 }).superRefine(async (data, ctx) => {
   const { id, code, name } = data
 

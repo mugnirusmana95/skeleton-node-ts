@@ -6,6 +6,7 @@ import { authMiddleware } from '~/middlewares/authMiddleware'
 import { validate } from '~/middlewares/validationMiddleware'
 
 import fileValidation from '~/validations/v1/fileValidation'
+import globalValdation from '~/validations/v1/globalValidation'
 
 const app = express()
 
@@ -32,6 +33,7 @@ app.put(
 app.delete(
   '/:id',
   validate(fileValidation.detailFileSchema, 'params'),
+  validate(globalValdation.deleteSchema, 'body'),
   fileController.delete
 )
 

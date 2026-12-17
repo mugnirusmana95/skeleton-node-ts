@@ -111,7 +111,7 @@ export class User {
     query: SelectQueryBuilder<User>,
     params: TParsedParams
   ): SelectQueryBuilder<User> {
-    const { statusDelete, search, roleId, orderBy } = params
+    const { statusDelete, status, search, roleId, orderBy } = params
 
     query
       .leftJoinAndSelect('user.role', 'role')
@@ -142,6 +142,10 @@ export class User {
 
     if (roleId) {
       query.andWhere(`user.roleId = :roleId`, { roleId })
+    }
+
+    if (status) {
+      query.andWhere(`user.status = :status`, { status })
     }
 
     if (orderBy && orderBy.length > 0) {

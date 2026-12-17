@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { booleanSchema } from '~/validations/v1/globalValidation'
+
 export type TDetailRolePermissionParams = z.infer<typeof detailRolePermissionSchema>
 export type TUdpateRolePermissionBody = z.infer<typeof udpateRolePermissionSchema>
 
@@ -14,7 +16,7 @@ const udpateRolePermissionSchema = z.object({
 
       featureActionId: z.uuid('Feature action id mus be a valid UUID'),
 
-      isActive: z.boolean().default(true),
+      isActive: booleanSchema({ defaultValue: true, nullable: true }),
     })
   )
 })

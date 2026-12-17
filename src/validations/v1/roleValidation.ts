@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { orderByRegex, EStatusDelete, allowedTextStatusDelete, ALLOWED_LIMITS } from '~/helpers/paramHelper'
+import { booleanSchema } from '~/validations/v1/globalValidation'
 
 import repository from '~/repositories'
 import { Role } from '~/entities/roleEntity'
@@ -59,7 +60,7 @@ const createRoleSchema = z.object({
     .min(1, 'Name is required')
     .max(100, 'Name maximum 100 characters'),
 
-  isActive: z.boolean().optional().default(true),
+  isActive: booleanSchema({ defaultValue: true, nullable: true }),
 }).superRefine(async (data, ctx) => {
   const { code, name } = data
 
@@ -142,7 +143,7 @@ const updateRoleSchema = z.object({
 const activationRoleSchema = z.object({
   id: z.uuid('Id must be a valid UUID'),
 
-  isActive: z.boolean('Is active must be a boolean value (true / false)')
+  isActive: booleanSchema({ defaultValue: true, nullable: true })
 
 }).superRefine(async (data, ctx) => {
   const { id, isActive } = data

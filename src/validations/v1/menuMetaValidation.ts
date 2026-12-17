@@ -3,6 +3,7 @@ import { z } from 'zod'
 import repository from '~/repositories'
 import { MenuMeta } from '~/entities/menuMetaEntity'
 import { MenuMetaOption } from '~/entities/menuMetaOptionEntity'
+import { booleanSchema } from '~/validations/v1/globalValidation'
 
 export type TCreateMenuMetaBody = z.infer<typeof createMenuMetaSchema>
 export type TUpdateMenuMetaBody = z.infer<typeof updateMenuMetaSchema>
@@ -85,7 +86,7 @@ const createMenuMetaSchema = z.object({
     .string('Name must be a string')
     .min(1, 'Name is required'),
 
-  isActive: z.boolean().optional().default(true),
+  isActive: booleanSchema({ defaultValue: true, nullable: true }),
 
   options: z.array(
     z.object({
@@ -102,7 +103,7 @@ const createMenuMetaSchema = z.object({
         .int('Option sequence must be an integer')
         .min(1, 'Option sequence must be at least 1'),
 
-      isActive: z.boolean().optional().default(true),
+      isActive: booleanSchema({ defaultValue: true, nullable: true }),
     })
   )
     .min(1, 'Options is required')
@@ -156,7 +157,7 @@ const updateMenuMetaSchema = z.object({
     .string('Name must be a string')
     .min(1, 'Name is required'),
 
-  isActive: z.boolean().optional().default(true),
+  isActive: booleanSchema({ defaultValue: true, nullable: true }),
 
   options: z.array(
     z.object({
@@ -175,7 +176,7 @@ const updateMenuMetaSchema = z.object({
         .int('Option sequence must be an integer')
         .min(1, 'Option sequence must be at least 1'),
 
-      isActive: z.boolean().optional().default(true),
+      isActive: booleanSchema({ defaultValue: true, nullable: true }),
     })
   )
     .min(1, 'Options is required')

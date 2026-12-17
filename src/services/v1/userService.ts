@@ -1,3 +1,4 @@
+import { EntityManager } from 'typeorm'
 import { AppDataSource } from "~/configs/dataSource"
 
 import { EUserStatusEntity, User } from '~/entities/userEntity'
@@ -16,6 +17,26 @@ import {
 import repository from '~/repositories'
 import { Role } from "~/entities/roleEntity"
 import { Profile } from "~/entities/profileEntity"
+
+const detail = async (id: string, trx?: EntityManager) => {
+  const user = await repository.findBy(User, {
+    field: 'id',
+    value: id,
+    withRelation: [
+      { relation: 'user.profile', alias: 'profile' },
+      { relation: 'user.role', alias: 'role' }
+    ],
+    withOrderBy: [
+      { orderBy: 'profile.createdAt', direction: 'DESC' },
+      { orderBy: 'role.code' },
+      { orderBy: 'role.updatedAt', direction: 'ASC' },
+    ]
+  }, trx)
+
+  if (!user) throw new NotFound('User not found')
+
+  return user
+}
 
 export default {
   getList: async (req: Req) => {
@@ -56,41 +77,19 @@ export default {
         address: payload.address,
       }, trx)
 
-      const user = await repository.findBy(User, {
-        field: 'id',
-        value: dataUser.id,
-        withRelation: [
-          { relation: 'user.profile', alias: 'profile' },
-          { relation: 'user.role', alias: 'role' }
-        ]
-      }, trx)
-      if (!user) throw new NotFound('User not found')
-
+      const user = await detail(dataUser.id, trx)
       return user
     })
   },
 
   getDetail: async (id: string) => {
-    const user = await repository.findBy(User, {
-      field: 'id',
-      value: id,
-      withRelation: [
-        { relation: 'user.profile', alias: 'profile' },
-        { relation: 'user.role', alias: 'role' }
-      ]
-    })
-    if (!user) throw new NotFound('User not found')
-
+    const user = await detail(id)
     return user
   },
 
   update: async (id: string, data: TUpdateUserBody) => {
     return await AppDataSource.transaction(async (trx) => {
-      const user = await repository.findBy(User, {
-        field: 'id',
-        value: id
-      }, trx)
-      if (!user) throw new NotFound('User not found')
+      const user = await detail(id, trx)
 
       await repository.updateBy(User, {
         field: 'id',
@@ -125,11 +124,7 @@ export default {
 
   changeStatus: async (id: string, data: TChangeStatusUserBody) => {
     return await AppDataSource.transaction(async (trx) => {
-      const user = await repository.findBy(User, {
-        field: 'id',
-        value: id
-      }, trx)
-      if (!user) throw new NotFound('User not found')
+      const user = await detail(id, trx)
 
       await repository.updateBy(User, {
         field: 'id',
@@ -138,24 +133,13 @@ export default {
         status: data.status,
       }, trx)
 
-      return await repository.findBy(User, {
-        field: 'id',
-        value: id,
-        withRelation: [
-          { relation: 'user.profile', alias: 'profile' },
-          { relation: 'user.role', alias: 'role' }
-        ]
-      }, trx)
+      return await detail(id)
     })
   },
 
   resetPassword: async (id: string) => {
     return await AppDataSource.transaction(async (trx) => {
-      const user = await repository.findBy(User, {
-        field: 'id',
-        value: id
-      }, trx)
-      if (!user) throw new NotFound('User not found')
+      const user = await detail(id)
 
       const password = generateRandomText({
         length: 10,
@@ -172,32 +156,18 @@ export default {
         password: hasedPassword,
       }, trx)
 
-      return await repository.findBy(User, {
-        field: 'id',
-        value: id,
-        withRelation: [
-          { relation: 'user.profile', alias: 'profile' },
-          { relation: 'user.role', alias: 'role' }
-        ]
-      }, trx)
+      return await detail(id)
     })
   },
 
-  delete: async (id: string) => {
+  delete: async (id: string, permanentDelete?: boolean) => {
     return await AppDataSource.transaction(async (trx) => {
-      const user = await repository.findBy(User, {
-        field: 'id',
-        value: id,
-        withRelation: [
-          { relation: 'user.profile', alias: 'profile' },
-          { relation: 'user.role', alias: 'role' }
-        ]
-      }, trx)
-      if (!user) throw new NotFound('User not found')
+      const user = await detail(id)
 
       await repository.deleteBy(User, {
         field: 'id',
-        value: user.id
+        value: user.id,
+        permanentDelete
       }, trx)
 
       return user
@@ -220,28 +190,6 @@ export default {
       ],
       withGroupBy: ['profile.id', 'user.id', 'role.id'],
       // withDeleted: true
-    })
-  },
-
-  permanentDelete: async (id: string) => {
-    return await AppDataSource.transaction(async (trx) => {
-      const user = await repository.findBy(User, {
-        field: 'id',
-        value: id,
-        withRelation: [
-          { relation: 'user.profile', alias: 'profile' },
-          { relation: 'user.role', alias: 'role' }
-        ]
-      }, trx)
-      if (!user) throw new NotFound('User not found')
-
-      await repository.deleteBy(User, {
-        field: 'id',
-        value: user.id,
-        permanentDelete: true
-      }, trx)
-
-      return user
     })
   }
 }
