@@ -18,7 +18,7 @@ const createMenuCategorySchema = z.object({
 
   image: imageFile.optional().nullable(),
 
-  isActive: booleanSchema({ defaultValue: true, nullable: true }),
+  isActive: booleanSchema(),
 
   description: z
     .string('Description must be a string')
@@ -69,7 +69,7 @@ const updateMenuCategorySchema = z.object({
 
   image: imageFile.optional().nullable(),
 
-  isActive: booleanSchema({ defaultValue: true, nullable: true }),
+  isActive: booleanSchema(),
 
   description: z
     .string('Description must be a string')

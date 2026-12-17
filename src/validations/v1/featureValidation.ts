@@ -57,7 +57,7 @@ const createFeatureSchema = z.object({
     .string('Name is required')
     .min(1, 'Name minimum 1'),
 
-  isActive: booleanSchema({ defaultValue: true, nullable: true }),
+  isActive: booleanSchema(),
 }).superRefine(async (data, ctx) => {
   const { code, name } = data
 
@@ -103,7 +103,7 @@ const updateFeatureSchema = z.object({
     .string('Name is required')
     .min(1, 'Name minimum 1'),
 
-  isActive: booleanSchema({ defaultValue: true, nullable: true }),
+  isActive: booleanSchema(),
 }).superRefine(async (data, ctx) => {
   const { id, code, name } = data
 

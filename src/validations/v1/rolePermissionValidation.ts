@@ -16,7 +16,7 @@ const udpateRolePermissionSchema = z.object({
 
       featureActionId: z.uuid('Feature action id mus be a valid UUID'),
 
-      isActive: booleanSchema({ defaultValue: true, nullable: true }),
+      isActive: booleanSchema(),
     })
   )
 })

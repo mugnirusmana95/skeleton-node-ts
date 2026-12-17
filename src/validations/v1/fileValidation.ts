@@ -117,7 +117,7 @@ const detailFileSchema = z.object({
 const activationFileSchema = z.object({
   id: z.uuid('Id must be a valid UUID'),
 
-  isActive: booleanSchema({ defaultValue: true, nullable: true }),
+  isActive: booleanSchema(),
 })
 
 export default {

@@ -86,7 +86,7 @@ const createMenuMetaSchema = z.object({
     .string('Name must be a string')
     .min(1, 'Name is required'),
 
-  isActive: booleanSchema({ defaultValue: true, nullable: true }),
+  isActive: booleanSchema(),
 
   options: z.array(
     z.object({
@@ -103,7 +103,7 @@ const createMenuMetaSchema = z.object({
         .int('Option sequence must be an integer')
         .min(1, 'Option sequence must be at least 1'),
 
-      isActive: booleanSchema({ defaultValue: true, nullable: true }),
+      isActive: booleanSchema(),
     })
   )
     .min(1, 'Options is required')
@@ -157,7 +157,7 @@ const updateMenuMetaSchema = z.object({
     .string('Name must be a string')
     .min(1, 'Name is required'),
 
-  isActive: booleanSchema({ defaultValue: true, nullable: true }),
+  isActive: booleanSchema(),
 
   options: z.array(
     z.object({
@@ -176,7 +176,7 @@ const updateMenuMetaSchema = z.object({
         .int('Option sequence must be an integer')
         .min(1, 'Option sequence must be at least 1'),
 
-      isActive: booleanSchema({ defaultValue: true, nullable: true }),
+      isActive: booleanSchema(),
     })
   )
     .min(1, 'Options is required')
