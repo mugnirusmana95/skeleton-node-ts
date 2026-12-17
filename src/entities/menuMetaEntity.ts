@@ -13,7 +13,7 @@ import {
 import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
 
 import { MenuMetaOption } from '~/entities/menuMetaOptionEntity'
-import { MenuMetaAssignment } from '~/entities/menuMetaAssignmentEntity'
+import { MenuConfiguration } from '~/entities/menuConfigurationEntity'
 import { OrderItemOption } from '~/entities/orderItemOptionEntity'
 
 @Entity({ schema: 'master', name: 'menuMetas' })
@@ -45,10 +45,10 @@ export class MenuMeta {
   menuMetaOptions?: MenuMetaOption[]
 
   @OneToMany(
-    () => MenuMetaAssignment,
+    () => MenuConfiguration,
     (model) => model.menuMeta
   )
-  menuMetaAssignments: MenuMetaAssignment[]
+  menuConfigurations: MenuConfiguration[]
 
   @OneToMany(
     () => OrderItemOption,

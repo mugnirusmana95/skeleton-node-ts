@@ -18,8 +18,8 @@ import { Menu } from '~/entities/menuEntity'
 import { MenuMeta } from '~/entities/menuMetaEntity'
 import { MenuMetaOption } from '~/entities/menuMetaOptionEntity'
 
-@Entity({ schema: 'master', name: 'menuMetaAssignments' })
-export class MenuMetaAssignment {
+@Entity({ schema: 'master', name: 'menuConfigurations' })
+export class MenuConfiguration {
   @PrimaryGeneratedColumn("uuid")
   id!: string
 
@@ -54,14 +54,14 @@ export class MenuMetaAssignment {
 
   @ManyToOne(
     () => Menu,
-    (model) => model.menuMetaAssignments
+    (model) => model.menuConfigurations
   )
   @JoinColumn({ name: 'menuId' })
   menu?: Menu
 
   @ManyToOne(
     () => MenuMeta,
-    (model) => model.menuMetaAssignments
+    (model) => model.menuConfigurations
   )
   @JoinColumn({ name: 'menuMetaId' })
   menuMeta?: MenuMeta
@@ -76,31 +76,31 @@ export class MenuMetaAssignment {
   }
 
   static filterList(
-    query: SelectQueryBuilder<MenuMetaAssignment>,
+    query: SelectQueryBuilder<MenuConfiguration>,
     params: TParsedParams
-  ): SelectQueryBuilder<MenuMetaAssignment> {
+  ): SelectQueryBuilder<MenuConfiguration> {
     const { statusDelete, search, orderBy } = params
 
     if (statusDelete === EStatusDelete.WITH || statusDelete === EStatusDelete.ONLY) {
       query
         .withDeleted()
-        .addSelect('menuMeta.deletedAt')
+        .addSelect('menuConfiguration.deletedAt')
     }
 
     if (statusDelete === EStatusDelete.ONLY) {
-      query.andWhere('menuMeta.deletedAt IS NOT NULL')
+      query.andWhere('menuConfiguration.deletedAt IS NOT NULL')
     }
 
     // if (search) {
-    //   query.andWhere(`menuMeta.name ILIKE :search`, { search: `%${search}%` })
+    //   query.andWhere(`menuConfiguration.name ILIKE :search`, { search: `%${search}%` })
     // }
 
     if (orderBy && orderBy.length > 0) {
       for (const item of orderBy) {
         const columnMap: Record<string, string> = {
-          name: 'menuMeta.name',
-          createdAt: 'menuMeta.createdAt',
-          updatedAt: 'menuMeta.updatedAt',
+          name: 'menuConfiguration.name',
+          createdAt: 'menuConfiguration.createdAt',
+          updatedAt: 'menuConfiguration.updatedAt',
         }
 
         const column = columnMap[item.column]
@@ -113,7 +113,7 @@ export class MenuMetaAssignment {
         }
       }
     } else {
-      query.addOrderBy('menuMeta.updatedAt', 'DESC')
+      query.addOrderBy('menuConfiguration.updatedAt', 'DESC')
     }
 
     return query

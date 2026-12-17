@@ -16,7 +16,7 @@ import {
 import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
 
 import { MenuCategory } from '~/entities/menuCategoryEntity'
-import { MenuMetaAssignment } from '~/entities/menuMetaAssignmentEntity'
+import { MenuConfiguration } from '~/entities/menuConfigurationEntity'
 import { File } from '~/entities/fileEntity'
 import { OrderItem } from '~/entities/orderItemEntity'
 
@@ -72,10 +72,10 @@ export class Menu {
   file?: File
 
   @OneToMany(
-    () => MenuMetaAssignment,
+    () => MenuConfiguration,
     (model) => model.menuMeta
   )
-  menuMetaAssignments: MenuMetaAssignment[]
+  menuConfigurations: MenuConfiguration[]
 
   @OneToMany(
     () => OrderItem,

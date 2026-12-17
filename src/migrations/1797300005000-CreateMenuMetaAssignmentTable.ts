@@ -3,7 +3,7 @@ import { MigrationInterface, QueryRunner } from "typeorm";
 export class CreateMenuMenuMetaTable1797300005000 implements MigrationInterface {
     name = 'CreateMenuMenuMetaTable1797300005000'
     tableSchema = 'master'
-    tableName = 'menuMetaAssignments'
+    tableName = 'menuConfigurations'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`
