@@ -5,22 +5,22 @@ import menuMetaOptionController from '~/controllers/api/v1/menuMetaOptionControl
 import { validate } from '~/middlewares/validationMiddleware'
 import { permissionMiddleware } from '~/middlewares/permissionMiddleware'
 
-import globalValdation from '~/validations/v1/globalValidation'
+import globalValidation from '~/validations/v1/globalValidation'
 
 const app = express()
 
 app.get(
   '/',
   // permissionMiddleware('menumetaoption.index'),
-  validate(globalValdation.listPaginationSchema, 'query'),
+  validate(globalValidation.listPaginationSchema, 'query'),
   menuMetaOptionController.getList
 )
 
 app.delete(
   '/:id',
   // permissionMiddleware('menumetaoption.delete'),
-  validate(globalValdation.detailIdSchema, 'params'),
-  validate(globalValdation.deleteSchema, 'body'),
+  validate(globalValidation.detailIdSchema, 'params'),
+  validate(globalValidation.deleteSchema, 'body'),
   menuMetaOptionController.delete
 )
 

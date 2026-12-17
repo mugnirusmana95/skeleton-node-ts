@@ -24,6 +24,8 @@ export class CreateMenuTable1797300002000 implements MigrationInterface {
 
                 CONSTRAINT "PK_${this.tableName}_id"
                     PRIMARY KEY ("id"),
+                CONSTRAINT "UQ_${this.tableName}_slug"
+                    UNIQUE ("slug"),
                 CONSTRAINT "FK_${this.tableName}_menuCategories_categoryId"
                     FOREIGN KEY ("categoryId")
                     REFERENCES "master"."menuCategories"("id")

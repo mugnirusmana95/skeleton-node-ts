@@ -26,7 +26,7 @@ export class Menu {
   id!: string
 
   @Column({ type: 'uuid' })
-  categoryId?: string
+  categoryId?: string | null
 
   @Column({ type: 'uuid' })
   fileId?: string
@@ -34,8 +34,11 @@ export class Menu {
   @Column({ type: 'varchar' })
   name!: string
 
+  @Column({ type: 'varchar' })
+  slug!: string
+
   @Column({ type: 'text' })
-  description?: string
+  description?: string | null
 
   @Column({ type: 'integer' })
   basePrice?: number
@@ -95,10 +98,16 @@ export class Menu {
   ): SelectQueryBuilder<Menu> {
     const { statusDelete, search, orderBy } = params
 
+    query
+      .leftJoinAndSelect('menu.menuCategory', 'menuCategory')
+      .leftJoinAndSelect('menu.file', 'file')
+
     if (statusDelete === EStatusDelete.WITH || statusDelete === EStatusDelete.ONLY) {
       query
         .withDeleted()
         .addSelect('menu.deletedAt')
+        .addSelect('menuCategory.deletedAt')
+        .addSelect('file.deletedAt')
     }
 
     if (statusDelete === EStatusDelete.ONLY) {

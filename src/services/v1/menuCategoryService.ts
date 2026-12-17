@@ -2,15 +2,15 @@ import { EntityManager } from 'typeorm'
 import { AppDataSource } from '~/configs/dataSource'
 
 import { parseParams } from '~/helpers/paramHelper'
-import { NotFound } from '~/helpers/exceptionHelper'
+import { NotFound, BadRequest } from '~/helpers/exceptionHelper'
 
 import { TCreateMenuCategoryBody, TUpdateMenuCategoryBody } from '~/validations/v1/menuCategoryValidation'
 import fileService from '~/services/v1/fileService'
 
 import repository, { TResGetListPaginate } from '~/repositories'
+import { Menu } from '~/entities/menuEntity'
 import { MenuCategory } from '~/entities/menuCategoryEntity'
 import { File } from '~/entities/fileEntity'
-
 
 const dirPathFile = 'menu-categories'
 
@@ -70,13 +70,7 @@ export default {
           trx
         )
 
-        const data = await repository.findBy(MenuCategory, {
-          field: 'id',
-          value: createMenuCategory.id,
-          withRelation: [
-            { relation: 'menuCategory.file', alias: 'file' },
-          ],
-        }, trx)
+        const data = await detail(createMenuCategory.id, trx)
 
         return data
       })
@@ -136,13 +130,7 @@ export default {
           trx
         )
 
-        const data = await repository.findBy(MenuCategory, {
-          field: 'id',
-          value: id,
-          withRelation: [
-            { relation: 'menuCategory.file', alias: 'file' },
-          ],
-        }, trx)
+        const data = await detail(id, trx)
 
         return data
       })
@@ -156,12 +144,25 @@ export default {
   },
 
   delete: async (id: string, permanentDelete?: boolean): Promise<MenuCategory | null> => {
-    let deletedFile: File | null = null
+    return await AppDataSource.transaction(async (trx) => {
+      let deletedFile: File | null = null
 
-    const result = await AppDataSource.transaction(async (trx) => {
       const menuCategory = await detail(id, trx)
 
-      if (menuCategory.fileId) {
+      if (permanentDelete) {
+        const totalUsed = await repository.count(Menu, {
+          where: {
+            condition: 'menu.categoryId = :id',
+            value: { id }
+          }
+        }, trx)
+
+        if (totalUsed > 0) {
+          throw new BadRequest('Menu category is used, cannot delete permanent')
+        }
+      }
+
+      if (menuCategory?.fileId) {
         deletedFile = await fileService.removeRecord(
           menuCategory.fileId,
           permanentDelete,
@@ -179,13 +180,11 @@ export default {
         trx
       )
 
+      if (deletedFile && permanentDelete) {
+        await fileService.removeStorage(deletedFile).catch(() => { })
+      }
+
       return menuCategory
     })
-
-    if (deletedFile && permanentDelete) {
-      await fileService.removeStorage(deletedFile).catch(() => { })
-    }
-
-    return result
   },
 }

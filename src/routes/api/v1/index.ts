@@ -12,6 +12,7 @@ import userRoute from '~/routes/api/v1/userRoute'
 import profileRoute from '~/routes/api/v1/profileRoute'
 import fileRoute from '~/routes/api/v1/fileRoute'
 import publicUserRoute from '~/routes/api/v1/publicUserRoute'
+import menuRoute from '~/routes/api/v1/menuRoute'
 import menuCategoryRoute from '~/routes/api/v1/menuCategoryRoute'
 import menuMetaRoute from '~/routes/api/v1/menuMetaRoute'
 import menuMetaOptionRoute from '~/routes/api/v1/menuMetaOptionRoute'
@@ -77,6 +78,12 @@ app.use(
   '/menu-category',
   authMiddleware,
   menuCategoryRoute
+)
+
+app.use(
+  '/menu',
+  authMiddleware,
+  menuRoute
 )
 
 app.use(

@@ -6,7 +6,7 @@ import menuCategoryController from '~/controllers/api/v1/menuCategoryController'
 import { validate } from '~/middlewares/validationMiddleware'
 import { permissionMiddleware } from '~/middlewares/permissionMiddleware'
 
-import globalValdation from '~/validations/v1/globalValidation'
+import globalValidation from '~/validations/v1/globalValidation'
 import menuCategoryValidation from '~/validations/v1/menuCategoryValidation'
 
 const app = express()
@@ -14,7 +14,7 @@ const app = express()
 app.get(
   '/',
   // permissionMiddleware('menucategory.index'),
-  validate(globalValdation.listPaginationSchema, 'query'),
+  validate(globalValidation.listPaginationSchema, 'query'),
   menuCategoryController.getList
 )
 
@@ -29,7 +29,7 @@ app.post(
 app.get(
   '/:id',
   // permissionMiddleware('menucategory.show'),
-  validate(globalValdation.detailIdSchema, 'params'),
+  validate(globalValidation.detailIdSchema, 'params'),
   menuCategoryController.show
 )
 
@@ -37,7 +37,7 @@ app.put(
   '/:id',
   // permissionMiddleware('menucategory.update'),
   upload.single('image'),
-  validate(globalValdation.detailIdSchema, 'params'),
+  validate(globalValidation.detailIdSchema, 'params'),
   validate(menuCategoryValidation.updateMenuCategorySchema, 'req'),
   menuCategoryController.update
 )
@@ -45,8 +45,8 @@ app.put(
 app.delete(
   '/:id',
   // permissionMiddleware('menucategory.update'),
-  validate(globalValdation.detailIdSchema, 'params'),
-  validate(globalValdation.deleteSchema, 'body'),
+  validate(globalValidation.detailIdSchema, 'params'),
+  validate(globalValidation.deleteSchema, 'body'),
   menuCategoryController.delete
 )
 

@@ -5,7 +5,7 @@ import menuMetaController from '~/controllers/api/v1/menuMetaController'
 import { validate } from '~/middlewares/validationMiddleware'
 import { permissionMiddleware } from '~/middlewares/permissionMiddleware'
 
-import globalValdation from '~/validations/v1/globalValidation'
+import globalValidation from '~/validations/v1/globalValidation'
 import menuMetaValidation from '~/validations/v1/menuMetaValidation'
 
 const app = express()
@@ -13,7 +13,7 @@ const app = express()
 app.get(
   '/',
   // permissionMiddleware('menumeta.index'),
-  validate(globalValdation.listPaginationSchema, 'query'),
+  validate(globalValidation.listPaginationSchema, 'query'),
   menuMetaController.getList
 )
 
@@ -27,14 +27,14 @@ app.post(
 app.get(
   '/:id',
   // permissionMiddleware('menumeta.show'),
-  validate(globalValdation.detailIdSchema, 'params'),
+  validate(globalValidation.detailIdSchema, 'params'),
   menuMetaController.show
 )
 
 app.put(
   '/:id',
   // permissionMiddleware('menumeta.update'),
-  validate(globalValdation.detailIdSchema, 'params'),
+  validate(globalValidation.detailIdSchema, 'params'),
   validate(menuMetaValidation.updateMenuMetaSchema, 'req'),
   menuMetaController.update
 )
