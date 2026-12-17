@@ -15,7 +15,7 @@ export default {
 
   getDetail: async (req: Req, res: Res) => {
     const id = String(req.params.id)
-    const data = await fileService.get(id)
+    const data = await fileService.find(id)
 
     return response(res, {
       status: 200,

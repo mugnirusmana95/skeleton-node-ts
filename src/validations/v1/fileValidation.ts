@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { orderByRegex, EStatusDelete, allowedTextStatusDelete, ALLOWED_LIMITS } from '~/helpers/paramHelper'
-import { MIME } from "~/configs/upload"
+import { MIME, MAX_FILE_SIZE } from "~/configs/upload"
 
 const MB = 1024 * 1024
 
@@ -21,35 +21,47 @@ export type TUploadedFile = z.infer<typeof baseFile>
 
 const createFileSchema = (opts: {
   mimes: readonly string[]
-  maxSizeMB: number
+  maxSize: number
   label: string
 }) =>
-  baseFile.extend({
-    mimetype: z
-      .string()
-      .refine((m) => opts.mimes.includes(m), {
-        error: `File type must be ${opts.label}`,
-      }),
-    size: z.number().max(opts.maxSizeMB * MB, {
-      error: `File size must be at most ${opts.maxSizeMB} MB`,
-    }),
-  })
+  baseFile
+    .extend({
+      mimetype: z.string(),
+      size: z.number(),
+    })
+    .superRefine((file, ctx) => {
+      if (!opts.mimes.includes(file.mimetype)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `File type must be ${opts.label}`,
+        })
+
+        return
+      }
+
+      if (file.size > opts.maxSize) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `File size must be at most ${opts.maxSize / MB} MB`,
+        })
+      }
+    })
 
 export const imageFile = createFileSchema({
   mimes: MIME.image,
-  maxSizeMB: 2,
-  label: 'JPG, PNG, or WEBP',
+  maxSize: MAX_FILE_SIZE,
+  label: 'JPG, JPEG, PNG or WEBP',
 })
 
 export const documentFile = createFileSchema({
   mimes: MIME.document,
-  maxSizeMB: 5,
-  label: 'PDF or DOCX',
+  maxSize: MAX_FILE_SIZE,
+  label: 'PDF, Document (.doc / .docx)',
 })
 
 export const excelFile = createFileSchema({
   mimes: MIME.excel,
-  maxSizeMB: 10,
+  maxSize: MAX_FILE_SIZE,
   label: 'Excel (.xlsx / .xls)',
 })
 

@@ -13,6 +13,7 @@ export class CreateMenuTable1797300002000 implements MigrationInterface {
                 "categoryId" uuid NULL,
                 "fileId" uuid NULL,
                 "name" varchar NOT NULL,
+                "slug" varchar NOT NULL,
                 "description" text NULL,
                 "basePrice" integer NOT NULL DEFAULT 0,
                 "isActive" boolean NOT NULL DEFAULT true,

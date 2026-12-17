@@ -1,6 +1,6 @@
 import express from 'express'
 
-import menuMetaOptionController from '~/controllers/api/v1/masterMenuMetaOptionController'
+import menuMetaOptionController from '~/controllers/api/v1/menuMetaOptionController'
 
 import { validate } from '~/middlewares/validationMiddleware'
 import { permissionMiddleware } from '~/middlewares/permissionMiddleware'

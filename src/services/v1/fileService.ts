@@ -53,27 +53,30 @@ export default {
     file: Express.Multer.File,
     folder: string,
     createdBy?: string,
-  ) => {
+    trx?: EntityManager,
+  ): Promise<File | null> => {
     const stored = await uploadFile(file, folder)
+
     try {
       const payload = {
         ...stored,
-        createdBy: createdBy ?? undefined
+        createdBy: createdBy ?? undefined,
       }
 
-      return AppDataSource.transaction(async (trx) => {
-        const file = await repository.create(File, payload, trx)
-        return file
+      const manager = trx ?? AppDataSource.manager
+
+      return await manager.transaction(async (managerTrx) => {
+        return repository.create(File, payload, managerTrx)
       })
     } catch (error) {
       await storage.remove(fileKey(stored)).catch(() => { })
-      throw new InternalServer('Occured an error in process save file, please try again')
+      throw error
     }
   },
 
-  get: async (id: string) => getDetail(id, {
+  find: async (id: string, trx?: EntityManager) => getDetail(id, {
     checkActive: true,
-    trx: undefined
+    trx: trx
   }),
 
   getUrl: async (
@@ -119,11 +122,11 @@ export default {
     })
   },
 
-  remove: async (id: string) => {
-    return AppDataSource.transaction(async (trx) => {
+  remove: async (id: string, permanentDelete?: boolean) => {
+    const file = await AppDataSource.transaction(async (trx) => {
       const file = await getDetail(id, {
         checkActive: true,
-        trx
+        trx,
       })
 
       if (!file) {
@@ -132,10 +135,48 @@ export default {
 
       await repository.deleteBy(File, {
         field: 'id',
-        value: id
-      })
+        value: id,
+        permanentDelete
+      }, trx)
 
       return file
     })
+
+    if (permanentDelete) {
+      await storage.remove(fileKey(file))
+    }
+
+    return file
+  },
+
+  removeRecord: async (
+    id: string,
+    permanentDelete?: boolean,
+    trx?: EntityManager
+  ) => {
+    const file = await getDetail(id, {
+      checkActive: true,
+      trx,
+    })
+
+    if (!file) {
+      throw new NotFound('File not found')
+    }
+
+    await repository.deleteBy(
+      File,
+      {
+        field: 'id',
+        value: id,
+        permanentDelete
+      },
+      trx
+    )
+
+    return file
+  },
+
+  removeStorage: async (file: File) => {
+    await storage.remove(fileKey(file))
   }
 }

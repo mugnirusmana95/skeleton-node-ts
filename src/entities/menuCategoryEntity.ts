@@ -7,12 +7,15 @@ import {
   DeleteDateColumn,
   AfterLoad,
   SelectQueryBuilder,
-  OneToMany
+  OneToMany,
+  OneToOne,
+  JoinColumn,
 } from 'typeorm'
 
 import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
 
 import { Menu } from '~/entities/menuEntity'
+import { File } from '~/entities/fileEntity'
 
 @Entity({ schema: 'master', name: 'menuCategories' })
 export class MenuCategory {
@@ -22,11 +25,17 @@ export class MenuCategory {
   @Column({ type: 'varchar' })
   name!: string
 
+  @Column({ type: 'varchar' })
+  slug!: string
+
+  @Column({ type: 'uuid' })
+  fileId!: string | null
+
   @Column({ type: 'boolean' })
   isActive!: boolean
 
   @Column({ type: 'text' })
-  description?: string
+  description?: string | null
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt!: Date
@@ -45,6 +54,13 @@ export class MenuCategory {
   )
   menus!: Menu[]
 
+  @OneToOne(
+    () => File,
+    (model) => model.menuCategory
+  )
+  @JoinColumn({ name: 'fileId' })
+  file?: File
+
   @AfterLoad()
   computeIsDeleted() {
     if (typeof this.deletedAt === 'undefined' || !this.deletedAt) {
@@ -60,10 +76,14 @@ export class MenuCategory {
   ): SelectQueryBuilder<MenuCategory> {
     const { statusDelete, search, orderBy } = params
 
+    query
+      .leftJoinAndSelect('menuCategory.file', 'file')
+
     if (statusDelete === EStatusDelete.WITH || statusDelete === EStatusDelete.ONLY) {
       query
         .withDeleted()
         .addSelect('menuCategory.deletedAt')
+        .addSelect('file.deletedAt')
     }
 
     if (statusDelete === EStatusDelete.ONLY) {

@@ -12,6 +12,7 @@ export class CreateMenuMenuMetaTable1797300005000 implements MigrationInterface 
 
                 "menuId" uuid NOT NULL,
                 "menuMetaId" uuid NOT NULL,
+                "inputType" intteger NOT NULL DEFAULT 1,
                 "minSelect" int NOT NULL DEFAULT 0,
                 "maxSelect" int NOT NULL DEFAULT 1,
 

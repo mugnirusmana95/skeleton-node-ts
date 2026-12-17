@@ -4,25 +4,23 @@ import { UnprocessableEntity } from '~/helpers/exceptionHelper'
 
 type TValidationTarget = 'body' | 'query' | 'params' | 'req'
 
-const formatZodError = (issues: { path: PropertyKey[], message: string }[]) => {
-  const object = Object.fromEntries(
-    issues.map((issue) => [
-      issue.path.map(String).join('.'),
-      issue.message,
-    ]),
-  )
+const formatZodError = (
+  issues: { path: PropertyKey[]; message: string }[]
+) => {
+  const object: Record<string, string> = {}
+  const array: { field: string; message: string }[] = []
 
-  const array = Array.from(
-    new Map(
-      issues.map((issue) => [
-        issue.path.map(String).join('.'),
-        {
-          field: issue.path.map(String).join('.'),
-          message: issue.message,
-        },
-      ]),
-    ).values(),
-  )
+  for (const issue of issues) {
+    const field = issue.path.map(String).join('.')
+
+    if (!(field in object)) {
+      object[field] = issue.message
+      array.push({
+        field,
+        message: issue.message,
+      })
+    }
+  }
 
   return { object, array }
 }
@@ -38,12 +36,18 @@ export const validate = (
       params: { ...req.params },
       query: { ...req.query },
       body: { ...req.body },
-      auth: { ...req.auth }
+      auth: { ...req.auth },
     }
 
+    const fileData = req.file
+      ? { [req.file.fieldname]: req.file }
+      : {}
+
     const dataToValidate = target === 'req'
-      ? { ...req.params, ...req.body, ...req.query }
-      : req[target]
+      ? { ...req.params, ...req.body, ...req.query, ...fileData }
+      : target === 'body'
+        ? { ...req.body, ...fileData }
+        : req[target]
 
     const result = await schema.safeParseAsync(dataToValidate)
 
@@ -51,6 +55,10 @@ export const validate = (
       const validationResult = formatZodError(result.error.issues)
 
       throw new UnprocessableEntity('Error validation', validationResult)
+    }
+
+    if (target === 'body') {
+      req.body = result.data
     }
 
     return next()

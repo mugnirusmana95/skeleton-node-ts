@@ -45,10 +45,7 @@ export const errorMiddleware = (
     message,
   }
 
-  if (
-    err instanceof AppError &&
-    (status === 400 || status === 422) &&
-    err.field
+  if (err instanceof AppError && (status === 400 || status === 422) && err.field
   ) {
     errorObject.field = err.field as Record<string, unknown>
   }
