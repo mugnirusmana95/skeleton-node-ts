@@ -24,6 +24,10 @@ const createSchema = z.object({
     .number('Base price must be a number')
     .min(1, 'Base price is required'),
 
+  realPrice: z
+    .number('Real price must be a number')
+    .min(1, 'Real price is required'),
+
   isActive: booleanSchema(),
 
   description: z
@@ -31,7 +35,21 @@ const createSchema = z.object({
     .optional()
     .nullable(),
 }).superRefine(async (data, ctx) => {
-  const { name, slug } = data
+  const { name, basePrice, realPrice, slug } = data
+
+  if (realPrice > basePrice) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['basePrice'],
+      message: `Base price must be greater or equels to real price`,
+    })
+
+    ctx.addIssue({
+      code: 'custom',
+      path: ['realPrice'],
+      message: `Real price must be lower or equels to base price`,
+    })
+  }
 
   if (name) {
     const checkName = await repository.findBy(Menu, {
@@ -81,6 +99,10 @@ const updateSchema = z.object({
     .number('Base price must be a number')
     .min(1, 'Base price is required'),
 
+  realPrice: z
+    .number('Real price must be a number')
+    .min(1, 'Real price is required'),
+
   isActive: booleanSchema(),
 
   description: z
@@ -88,7 +110,21 @@ const updateSchema = z.object({
     .optional()
     .nullable(),
 }).superRefine(async (data, ctx) => {
-  const { id, name } = data
+  const { id, name, basePrice, realPrice } = data
+
+  if (realPrice > basePrice) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['basePrice'],
+      message: `Base price must be greater or equels to real price`,
+    })
+
+    ctx.addIssue({
+      code: 'custom',
+      path: ['realPrice'],
+      message: `Real price must be lower or equels to base price`,
+    })
+  }
 
   const checkName = await repository.findByExceptBy(Menu, {
     field: 'name',

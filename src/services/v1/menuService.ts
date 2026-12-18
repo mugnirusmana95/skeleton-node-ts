@@ -46,6 +46,7 @@ export default {
           name: payload.name,
           slug: payload.slug,
           basePrice: payload.basePrice,
+          realPrice: payload.realPrice,
           isActive: payload.isActive,
           description: payload.description
         }
@@ -82,6 +83,7 @@ export default {
           categoryId: payload?.categoryId,
           name: payload.name,
           basePrice: payload.basePrice,
+          realPrice: payload.realPrice,
           isActive: payload.isActive,
           description: payload.description
         }

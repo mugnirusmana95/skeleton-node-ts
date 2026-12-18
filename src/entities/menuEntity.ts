@@ -20,6 +20,7 @@ import { MenuCategory } from '~/entities/menuCategoryEntity'
 import { MenuConfiguration } from '~/entities/menuConfigurationEntity'
 import { File } from '~/entities/fileEntity'
 import { OrderItem } from '~/entities/orderItemEntity'
+import { MenuGroupItem } from '~/entities/menuGroupItemEntity'
 
 @Entity({ schema: 'master', name: 'menus' })
 export class Menu {
@@ -43,6 +44,9 @@ export class Menu {
 
   @Column({ type: 'integer' })
   basePrice?: number
+
+  @Column({ type: 'integer' })
+  realPrice?: number
 
   @Column({ type: 'boolean' })
   isActive!: boolean
@@ -83,6 +87,12 @@ export class Menu {
     (model) => model.menu
   )
   orderItems: OrderItem[]
+
+  @OneToMany(
+    () => MenuGroupItem,
+    (model) => model.menu
+  )
+  menuGroupItems: MenuGroupItem[]
 
   @AfterLoad()
   computeIsDeleted() {

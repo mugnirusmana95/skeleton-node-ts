@@ -16,6 +16,7 @@ export class CreateMenuTable1797300002000 implements MigrationInterface {
                 "slug" varchar NOT NULL,
                 "description" text NULL,
                 "basePrice" integer NOT NULL DEFAULT 0,
+                "realPrice" integer NULL DEFAULT 0,
                 "isActive" boolean NOT NULL DEFAULT true,
 
                 "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
