@@ -64,6 +64,14 @@
     "name": "Menu Configuration"
   },
   {
+    "code": "menugroup",
+    "name": "Menu Group"
+  },
+  {
+    "code": "menugroupdisplay",
+    "name": "Menu Group Display"
+  },
+  {
     "code": "order",
     "name": "Order"
   },

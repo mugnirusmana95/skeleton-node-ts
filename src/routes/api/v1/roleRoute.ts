@@ -49,7 +49,7 @@ app.delete(
   '/:id',
   permissionMiddleware('role.delete'),
   validate(roleValidation.detailRoleSchema, 'params'),
-  validate(globalValidation.deleteSchema, 'body'),
+  validate(globalValidation.deleteSchema),
   roleController.delete
 )
 

@@ -33,7 +33,7 @@ app.put(
 app.delete(
   '/:id',
   validate(fileValidation.detailFileSchema, 'params'),
-  validate(globalValidation.deleteSchema, 'body'),
+  validate(globalValidation.deleteSchema),
   fileController.delete
 )
 

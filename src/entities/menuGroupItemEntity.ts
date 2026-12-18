@@ -22,29 +22,11 @@ export class MenuGroupItem {
   @PrimaryGeneratedColumn("uuid")
   id!: string
 
-  @Column({ type: 'varchar' })
-  title?: string | null
-
-  @Column({ type: 'varchar' })
-  subtitle?: string | null
+  @Column({ type: 'uuid' })
+  menuGroupId!: string
 
   @Column({ type: 'uuid' })
-  fileId?: string | null
-
-  @Column({ type: 'text' })
-  note?: string | null
-
-  @Column({ type: 'text' })
-  customStyle?: string | null
-
-  @Column({ type: 'boolean' })
-  isShow!: boolean
-
-  @Column({ type: 'timestamp' })
-  showStartDate?: Date
-
-  @Column({ type: 'timestamp' })
-  showEndDate?: Date
+  menuId!: string
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt!: Date

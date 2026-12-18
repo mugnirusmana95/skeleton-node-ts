@@ -46,7 +46,7 @@ app.delete(
   '/:id',
   // permissionMiddleware('menu.delete'),
   validate(globalValidation.detailIdSchema, 'params'),
-  validate(globalValidation.deleteSchema, 'query'),
+  validate(globalValidation.deleteSchema),
   menuController.delete
 )
 

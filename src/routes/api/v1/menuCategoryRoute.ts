@@ -46,7 +46,7 @@ app.delete(
   '/:id',
   // permissionMiddleware('menucategory.update'),
   validate(globalValidation.detailIdSchema, 'params'),
-  validate(globalValidation.deleteSchema, 'body'),
+  validate(globalValidation.deleteSchema),
   menuCategoryController.delete
 )
 

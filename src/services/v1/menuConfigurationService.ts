@@ -94,18 +94,18 @@ export default {
         }
       }
 
-      const existingOptions = await repository.getBy(
+      const existingConfigurations = await repository.getBy(
         MenuConfiguration,
         { field: 'menuId', value: menu.id },
         trx
       )
 
-      const incomingOptionIds = new Set(
+      const incomingConfigurationIds = new Set(
         configurations.flatMap((item) => item.id ? [item.id] : [])
       )
 
-      for (const item of existingOptions) {
-        if (!incomingOptionIds.has(item.id)) {
+      for (const item of existingConfigurations) {
+        if (!incomingConfigurationIds.has(item.id)) {
           payloadMenuConfigurationDelete.push(item.id)
         }
       }

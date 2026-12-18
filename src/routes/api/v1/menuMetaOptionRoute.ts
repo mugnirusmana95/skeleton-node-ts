@@ -20,7 +20,7 @@ app.delete(
   '/:id',
   // permissionMiddleware('menumetaoption.delete'),
   validate(globalValidation.detailIdSchema, 'params'),
-  validate(globalValidation.deleteSchema, 'body'),
+  validate(globalValidation.deleteSchema),
   menuMetaOptionController.delete
 )
 
