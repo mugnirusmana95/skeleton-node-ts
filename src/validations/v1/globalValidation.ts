@@ -26,7 +26,7 @@ const listPaginationSchema = z.object({
 
   limit: z.coerce
     .number('Limit must be a number')
-    .int('Limit delete must be an integer'),
+    .int('Limit must be an integer'),
 
   search: z.string().optional(),
 

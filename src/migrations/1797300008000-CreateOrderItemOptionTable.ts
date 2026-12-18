@@ -6,8 +6,6 @@ export class CreateOrderItemOptionTable1797300008000 implements MigrationInterfa
     tableName = 'orderItemOptions'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`CREATE SCHEMA IF NOT EXISTS "${this.tableSchema}"`)
-
         await queryRunner.query(`
             CREATE TABLE "${this.tableSchema}"."${this.tableName}" (
                 "id" uuid NOT NULL DEFAULT uuid_generate_v4(),

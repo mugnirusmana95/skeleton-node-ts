@@ -20,6 +20,10 @@
     "name": "Waiter"
   },
   {
+    "code": "support",
+    "name": "Customer Support"
+  },
+  {
     "code": "user",
     "name": "User"
   }

@@ -16,6 +16,7 @@ import menuRoute from '~/routes/api/v1/menuRoute'
 import menuCategoryRoute from '~/routes/api/v1/menuCategoryRoute'
 import menuMetaRoute from '~/routes/api/v1/menuMetaRoute'
 import menuMetaOptionRoute from '~/routes/api/v1/menuMetaOptionRoute'
+import menuConfigurationRoute from '~/routes/api/v1/menuConfigurationRoute'
 
 const app = express()
 
@@ -24,41 +25,41 @@ app.use('/auth', authRoute)
 app.use('/fe/public-user', publicUserRoute)
 
 app.use(
-  '/features',
+  '/feature',
   authMiddleware,
   permissionMiddleware('su', 'role'),
   featureRoute
 )
 
 app.use(
-  '/feature-actions',
+  '/feature-action',
   authMiddleware,
   permissionMiddleware('su', 'role'),
   featureActionRoute
 )
 
 app.use(
-  '/feature-permissions',
+  '/feature-permission',
   authMiddleware,
   permissionMiddleware('su', 'role'),
   featureActionRoute
 )
 
 app.use(
-  '/role-permissions',
+  '/role-permission',
   authMiddleware,
   permissionMiddleware('su', 'role'),
   rolePermissionRoute
 )
 
 app.use(
-  '/roles',
+  '/role',
   authMiddleware,
   roleRoute
 )
 
 app.use(
-  '/users',
+  '/user',
   authMiddleware,
   userRoute
 )
@@ -70,7 +71,7 @@ app.use(
 )
 
 app.use(
-  '/files',
+  '/file',
   fileRoute,
 )
 
@@ -93,9 +94,15 @@ app.use(
 )
 
 app.use(
-  '/menu-meta-options',
+  '/menu-meta-option',
   authMiddleware,
   menuMetaOptionRoute
+)
+
+app.use(
+  '/menu-configuration',
+  authMiddleware,
+  menuConfigurationRoute
 )
 
 export default app

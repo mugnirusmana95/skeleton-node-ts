@@ -17,6 +17,7 @@ import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
 
 import { Order } from '~/entities/orderEntity'
 import { Menu } from '~/entities/menuEntity'
+import { OrderItemStatusHistory } from '~/entities/orderItemStatusHistoryEntity'
 import { OrderItemOption } from '~/entities/orderItemOptionEntity'
 
 export enum EStatusOrderItem {
@@ -29,7 +30,13 @@ export enum EStatusOrderItem {
   SERVED = 7, //menu delivered on table
   PAID = 8, //menu has paid
   COMPLETED = 9, //menu completed
-  CANCELLED = 10 //menu cancelled
+  REQUEST_CANCELLED = 10, //user request cancelled menu
+  CANCELLED = 11 //menu cancelled
+}
+
+export enum EServingTypeOrderItem {
+  DINEIN = 1,
+  TAKEAWAY = 2
 }
 
 @Entity({ schema: 'sales', name: 'orderItems' })
@@ -47,28 +54,19 @@ export class OrderItem {
   menuName!: string
 
   @Column({ type: 'integer' })
-  basePrice: number
+  basePrice!: number
+
+  @Column({ type: 'integer' })
+  servingType!: EServingTypeOrderItem
 
   @Column({ type: 'integer' })
   qty: number
 
   @Column({ type: 'integer' })
-  status?: EStatusOrderItem
+  status!: EStatusOrderItem
 
   @Column({ type: 'text' })
   note?: string
-
-  @Column({ type: 'timestamp' })
-  confirmedAt?: Date
-
-  @Column({ type: 'timestamp' })
-  paidAt?: Date
-
-  @Column({ type: 'timestamp' })
-  completedAt?: Date
-
-  @Column({ type: 'timestamp' })
-  cancelledAt?: Date
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt!: Date
@@ -94,6 +92,12 @@ export class OrderItem {
   )
   @JoinColumn({ name: 'menuId' })
   menu!: Menu
+
+  @OneToMany(
+    () => OrderItemStatusHistory,
+    (model) => model.orderItem
+  )
+  orderItemStatusHistories: OrderItemStatusHistory[]
 
   @OneToMany(
     () => OrderItemOption,

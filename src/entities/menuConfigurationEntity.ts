@@ -18,6 +18,11 @@ import { Menu } from '~/entities/menuEntity'
 import { MenuMeta } from '~/entities/menuMetaEntity'
 import { MenuMetaOption } from '~/entities/menuMetaOptionEntity'
 
+export enum EInputTypeMenuConfiguration {
+  SINGLE = 1,
+  MULTIPLE = 2
+}
+
 @Entity({ schema: 'master', name: 'menuConfigurations' })
 export class MenuConfiguration {
   @PrimaryGeneratedColumn("uuid")
@@ -28,6 +33,12 @@ export class MenuConfiguration {
 
   @Column({ type: 'uuid' })
   menuMetaId!: string
+
+  @Column({ type: 'integer' })
+  sequence!: number
+
+  @Column({ type: 'integer' })
+  inputType: EInputTypeMenuConfiguration
 
   @Column({ type: 'integer' })
   minSelect!: number

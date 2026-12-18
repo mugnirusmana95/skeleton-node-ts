@@ -5,7 +5,7 @@ import repository from "~/repositories";
 import { Role } from "~/entities/roleEntity";
 import { FeaturePermission } from "~/entities/featurePermissionEntity";
 import { RolePermission } from "~/entities/rolePermissionEntity";
-import { TUdpateRolePermissionBody } from "~/validations/v1/rolePermissionValidation";
+import { TUpdateRolePermissionBody } from "~/validations/v1/rolePermissionValidation";
 
 export default {
   getList: async (roleId: string) => {
@@ -23,7 +23,7 @@ export default {
     return groupRolePermissions(data as any)
   },
 
-  update: async (roleId: string, payload: TUdpateRolePermissionBody) => {
+  update: async (roleId: string, payload: TUpdateRolePermissionBody) => {
     return await AppDataSource.transaction(async (trx) => {
       const { access } = payload
       const role = await repository.findBy(Role, {

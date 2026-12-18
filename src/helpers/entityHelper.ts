@@ -5,7 +5,7 @@ type TRelationName = {
   alias: string
 }
 
-type TArrayRelationType =
+export type TArrayRelationType =
   | [TRelationName, ...TRelationName[]]
   | null
   | undefined

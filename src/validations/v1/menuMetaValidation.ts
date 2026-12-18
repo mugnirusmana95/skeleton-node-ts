@@ -101,7 +101,7 @@ const createMenuMetaSchema = z.object({
       sequence: z
         .number('Option sequence must be a number')
         .int('Option sequence must be an integer')
-        .min(1, 'Option sequence must be at least 1'),
+        .min(1, 'Option sequence is required'),
 
       isActive: booleanSchema(),
     })

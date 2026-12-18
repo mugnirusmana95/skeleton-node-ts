@@ -17,7 +17,7 @@ app.get(
 app.patch(
   '/:roleId',
   validate(rolePermissionValidation.detailRolePermissionSchema, 'params'),
-  validate(rolePermissionValidation.udpateRolePermissionSchema, 'body'),
+  validate(rolePermissionValidation.updateRolePermissionSchema, 'body'),
   rolePermissionController.update
 )
 

@@ -6,10 +6,12 @@ import {
   SelectQueryBuilder,
   UpdateResult,
   DeleteResult,
+  In,
 } from 'typeorm'
 import { AppDataSource } from '~/configs/dataSource'
 import { InternalServer } from '~/helpers/exceptionHelper'
 import entityHelper, {
+  TArrayRelationType,
   TDynamicFieldValue,
   TDynamicFieldValueDeleteOption,
   TDynamicFieldValueWithAddSelect,
@@ -63,6 +65,15 @@ export type TUpdateManyByItem<
     value: T[K]
   }
   payload: Partial<T>
+}
+
+export type TDeleteManyByItem<
+  T extends ObjectLiteral,
+  K extends TStringKey<T>
+> = {
+  field: K
+  values: T[K][]
+  permanentDelete?: boolean
 }
 
 const getRepo = <T extends ObjectLiteral>(
@@ -525,16 +536,41 @@ export const deleteBy = async <T extends ObjectLiteral, K extends TStringKey<T>>
   return repoData.softDelete(payload)
 }
 
+const deleteManyBy = async <
+  T extends ObjectLiteral,
+  K extends TStringKey<T>
+>(
+  target: EntityTarget<T>,
+  params: TDeleteManyByItem<T, K>,
+  trx?: EntityManager
+): Promise<UpdateResult | DeleteResult> => {
+  const { field, values, permanentDelete } = params
+
+  if (!values || values.length === 0) {
+    return { affected: 0, raw: [], generatedMaps: [] }
+  }
+
+  const repoData = getRepo(target, trx)
+  const payload = { [field]: In(values) } as FindOptionsWhere<T>
+
+  if (permanentDelete) {
+    return repoData.delete(payload)
+  }
+
+  return repoData.softDelete(payload)
+}
+
 export const getListPaginate = async <T extends ObjectLiteral>(
   target: EntityTarget<T>,
   params: TParsedParams,
+  customRelation?: TArrayRelationType,
   trx?: EntityManager
 ): TResGetListPaginate<T> => {
   const alias = getAlias(target, trx)
   const { page = 1, limit = 10 } = params
 
   const query = getRepo(target, trx).createQueryBuilder(alias)
-  await query.filterList(params)
+  await query.filterList(params, customRelation)
   return paginate(query, { page, limit })
 }
 
@@ -567,6 +603,7 @@ export const repository = {
   updateManyBy,
   deleted,
   deleteBy,
+  deleteManyBy,
   getListPaginate,
   getList,
 }

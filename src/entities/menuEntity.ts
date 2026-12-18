@@ -14,6 +14,7 @@ import {
 } from 'typeorm'
 
 import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
+import { TArrayRelationType } from '~/helpers/entityHelper'
 
 import { MenuCategory } from '~/entities/menuCategoryEntity'
 import { MenuConfiguration } from '~/entities/menuConfigurationEntity'
@@ -94,20 +95,35 @@ export class Menu {
 
   static filterList(
     query: SelectQueryBuilder<Menu>,
-    params: TParsedParams
+    params: TParsedParams,
+    customRelation?: TArrayRelationType
   ): SelectQueryBuilder<Menu> {
-    const { statusDelete, search, orderBy } = params
+    const { statusDelete, search, isActive, orderBy } = params
 
-    query
-      .leftJoinAndSelect('menu.menuCategory', 'menuCategory')
-      .leftJoinAndSelect('menu.file', 'file')
+    if (customRelation && customRelation.length > 0) {
+      for (const item of customRelation) {
+        query.leftJoinAndSelect(item.relation, item.alias)
+      }
+    } else {
+      query
+        .leftJoinAndSelect('menu.menuCategory', 'menuCategory')
+        .leftJoinAndSelect('menu.file', 'file')
+    }
 
     if (statusDelete === EStatusDelete.WITH || statusDelete === EStatusDelete.ONLY) {
       query
         .withDeleted()
-        .addSelect('menu.deletedAt')
-        .addSelect('menuCategory.deletedAt')
-        .addSelect('file.deletedAt')
+
+      if (customRelation && customRelation.length > 0) {
+        for (const item of customRelation) {
+          query.addSelect(`${item.alias}.deletedAt`)
+        }
+      } else {
+        query
+          .addSelect('menu.deletedAt')
+          .addSelect('menuCategory.deletedAt')
+          .addSelect('file.deletedAt')
+      }
     }
 
     if (statusDelete === EStatusDelete.ONLY) {
@@ -116,6 +132,10 @@ export class Menu {
 
     if (search) {
       query.andWhere(`menu.name ILIKE :search`, { search: `%${search}%` })
+    }
+
+    if (isActive !== undefined) {
+      query.andWhere(`menu.isActive = :isActive`, { isActive })
     }
 
     if (orderBy && orderBy.length > 0) {

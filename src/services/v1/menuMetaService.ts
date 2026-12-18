@@ -90,7 +90,7 @@ export default {
         throw new NotFound('Menu meta not found')
       }
 
-      const payloadMenuMetaOptionsCreate = []
+      const payloadMenuMetaOptionsCreate: Partial<MenuMetaOption>[] = []
       const payloadMenuMetaOptionsUpdate: TUpdateManyByItem<MenuMetaOption>[] = []
       const payloadMenuMetaOptionsRemoveRelation: TUpdateManyByItem<MenuMetaOption>[] = []
 
