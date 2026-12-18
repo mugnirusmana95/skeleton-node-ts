@@ -1,4 +1,4 @@
-import { createQueue, EQueueNames } from "~/queues";
+import { createQueue, EQueueNames } from "~/queues"
 
 export type TSendEmailPayload = {
   to: string

@@ -1,11 +1,11 @@
-import { AppDataSource } from "~/configs/dataSource";
-import { NotFound } from "~/helpers/exceptionHelper";
-import { groupRolePermissions } from "~/helpers/groupRolePermissionHelper";
-import repository from "~/repositories";
-import { Role } from "~/entities/roleEntity";
-import { FeaturePermission } from "~/entities/featurePermissionEntity";
-import { RolePermission } from "~/entities/rolePermissionEntity";
-import { TUpdateRolePermissionBody } from "~/validations/v1/rolePermissionValidation";
+import { AppDataSource } from "~/configs/dataSource"
+import { NotFound } from "~/helpers/exceptionHelper"
+import { groupRolePermissions } from "~/helpers/groupRolePermissionHelper"
+import repository from "~/repositories"
+import { Role } from "~/entities/roleEntity"
+import { FeaturePermission } from "~/entities/featurePermissionEntity"
+import { RolePermission } from "~/entities/rolePermissionEntity"
+import { TUpdateRolePermissionBody } from "~/validations/v1/rolePermissionValidation"
 
 export default {
   getList: async (roleId: string) => {

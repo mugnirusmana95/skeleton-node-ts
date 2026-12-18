@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm'
 
 export class CreateZipcodeTable1794062518280 implements MigrationInterface {
     name = 'CreateZipcodeTable1794062495116'

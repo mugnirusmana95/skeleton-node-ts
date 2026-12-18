@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm'
 
 export class CreateDistrictTable1794062495116 implements MigrationInterface {
     name = 'CreateDistrictTable1794062495116'

@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm'
 
 export class CreateRegencyTable1794062477044 implements MigrationInterface {
     name = 'CreateRegencyTable1794062477044'

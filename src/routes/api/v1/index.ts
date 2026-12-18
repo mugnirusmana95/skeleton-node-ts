@@ -18,6 +18,7 @@ import menuMetaRoute from '~/routes/api/v1/menuMetaRoute'
 import menuMetaOptionRoute from '~/routes/api/v1/menuMetaOptionRoute'
 import menuConfigurationRoute from '~/routes/api/v1/menuConfigurationRoute'
 import menuGroupRoute from '~/routes/api/v1/menuGroupRoute'
+import menuGroupDisplayRoute from '~/routes/api/v1/menuGroupDisplayRoute'
 
 const app = express()
 
@@ -110,6 +111,12 @@ app.use(
   '/menu-group',
   authMiddleware,
   menuGroupRoute
+)
+
+app.use(
+  '/menu-group-display',
+  authMiddleware,
+  menuGroupDisplayRoute
 )
 
 export default app

@@ -35,9 +35,9 @@ export type TResGet<T> = Promise<T[]>
 
 export type TPaginateOptions<T extends ObjectLiteral = ObjectLiteral> = {
   searchFields?: string[]
-  relations?: { relation: string; alias: string }[]
+  relations?: { relation: string, alias: string }[]
   columnMap?: Record<string, string>
-  defaultOrderBy?: { column: string; direction: 'ASC' | 'DESC' }
+  defaultOrderBy?: { column: string, direction: 'ASC' | 'DESC' }
   customFilter?: (query: SelectQueryBuilder<T>) => void
 }
 
@@ -576,14 +576,14 @@ export const getListPaginate = async <T extends ObjectLiteral>(
 
 export const getList = async <T extends ObjectLiteral>(
   target: EntityTarget<T>,
-  params: TParsedParams,
+  params?: TParsedParams,
   trx?: EntityManager
-): Promise<SelectQueryBuilder<T>> => {
+): Promise<T[]> => {
   const alias = getAlias(target, trx)
 
   const query = getRepo(target, trx).createQueryBuilder(alias)
-  await query.filterList(params)
-  return query
+  if (params) await query.filterList(params)
+  return query.getMany()
 }
 
 export const repository = {

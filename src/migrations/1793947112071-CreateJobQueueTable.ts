@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm'
 
 export class CreateJobQueueTable1793947112071 implements MigrationInterface {
     name = 'CreateJobQueueTable1793947112071'

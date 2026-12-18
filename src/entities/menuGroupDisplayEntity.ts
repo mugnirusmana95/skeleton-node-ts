@@ -14,7 +14,7 @@ import {
 import { EStatusDelete, TOrderDirectionType, TParsedParams } from '~/helpers/paramHelper'
 import { MenuGroup } from '~/entities/menuGroupEntity'
 
-@Entity({ schema: 'master', name: 'menuGroupsDisplays' })
+@Entity({ schema: 'master', name: 'menuGroupDisplays' })
 export class MenuGroupDisplay {
   @PrimaryGeneratedColumn("uuid")
   id!: string
@@ -26,10 +26,10 @@ export class MenuGroupDisplay {
   sequence!: number
 
   @Column({ type: 'timestamp' })
-  startDate?: Date
+  startDate?: Date | null
 
   @Column({ type: 'timestamp' })
-  endDate?: Date
+  endDate?: Date | null
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt!: Date

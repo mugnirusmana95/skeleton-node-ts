@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm"
+import { MigrationInterface, QueryRunner } from 'typeorm'
 
 export class CreateRoleTable1791445189808 implements MigrationInterface {
     name = 'CreateRoleTable1791445189808'

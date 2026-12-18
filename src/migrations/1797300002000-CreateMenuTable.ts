@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm'
 
 export class CreateMenuTable1797300002000 implements MigrationInterface {
     name = 'CreateMenuTable1797300002000'

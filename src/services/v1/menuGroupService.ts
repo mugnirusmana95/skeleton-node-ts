@@ -212,17 +212,15 @@ export default {
 
       const menuGroup = await detail(id, null, trx)
 
-      if (permanentDelete) {
-        const totalUsed = await repository.count(MenuGroupDisplay, {
-          where: {
-            condition: 'menu.menuGroupId = :id',
-            value: { id }
-          }
-        }, trx)
-
-        if (totalUsed > 0) {
-          throw new BadRequest('Menu group is used, cannot delete permanent')
+      const totalUsed = await repository.count(MenuGroupDisplay, {
+        where: {
+          condition: 'menu.menuGroupId = :id',
+          value: { id }
         }
+      }, trx)
+
+      if (totalUsed > 0) {
+        throw new BadRequest('Menu group is in use and cannot be deleted')
       }
 
       if (menuGroup?.fileId) {

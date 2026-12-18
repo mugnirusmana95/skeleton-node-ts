@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm'
 
 export class CreateCronLogTable1794569724709 implements MigrationInterface {
     name = 'CreateCronLogTable1794569724709'

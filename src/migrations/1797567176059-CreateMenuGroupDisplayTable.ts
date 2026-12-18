@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm'
 
 export class CreateMenuGroupDisplayTable1797567176059 implements MigrationInterface {
     name = 'CreateMenuGroupDisplayTable1797567176059'
@@ -21,24 +21,19 @@ export class CreateMenuGroupDisplayTable1797567176059 implements MigrationInterf
 
                 CONSTRAINT "PK_${this.tableName}_id"
                     PRIMARY KEY ("id"),
+                CONSTRAINT "UQ_${this.tableName}_menuGroupId"
+                    UNIQUE ("menuGroupId"),
+                CONSTRAINT "UQ_${this.tableName}_sequence"
+                    UNIQUE ("sequence") DEFERRABLE INITIALLY IMMEDIATE,
                 CONSTRAINT "FK_${this.tableName}_menuGroups_menuGroupId"
                     FOREIGN KEY ("menuGroupId")
                     REFERENCES "master"."menuGroups"("id")
                     ON DELETE CASCADE
                     ON UPDATE CASCADE
             )`)
-
-        await queryRunner.query(`
-            CREATE UNIQUE INDEX "UQ_${this.tableName}_sequence"
-            ON "${this.tableSchema}"."${this.tableName}" ("sequence")
-            WHERE "deletedAt" IS NULL`)
-
-        await queryRunner.query(`
-            CREATE INDEX "IDX_${this.tableName}_menuGroupId"
-            ON "${this.tableSchema}"."${this.tableName}" ("menuGroupId")`)
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`DROP TABLE IF EXISTS "${this.tableSchema}"."${this.tableName}"`)
+        await queryRunner.query(`DROP TABLE "${this.tableSchema}"."${this.tableName}"`)
     }
 }
