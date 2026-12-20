@@ -1,10 +1,12 @@
 import { response } from '~/helpers/responseHelper'
+import { parseParams } from '~/helpers/paramHelper'
 
 import menuCategoryService from '~/services/v1/menuCategoryService'
 
 export default {
   getList: async (req: Req, res: Res) => {
-    const data = await menuCategoryService.getList(req)
+    const params = parseParams(req)
+    const data = await menuCategoryService.getList(params)
 
     return response(res, {
       status: 200,

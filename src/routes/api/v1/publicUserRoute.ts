@@ -29,9 +29,29 @@ app.get(
 )
 
 app.post(
+  '/menus',
+  publicUserAuthMiddleware,
+  validate(globalValidate.listPaginationSchema),
+  publicUserController.menu
+)
+
+app.post(
+  '/menu-group-displays',
+  publicUserAuthMiddleware,
+  validate(globalValidate.listPaginationSchema),
+  publicUserController.menu
+)
+
+app.post(
   '/masters/phone-codes',
   validate(globalValidate.listPaginationSchema),
   publicUserController.masterPhoneCodes
+)
+
+app.post(
+  '/masters/menu-categories',
+  validate(globalValidate.listPaginationSchema),
+  publicUserController.masterMenuCategory
 )
 
 export default app

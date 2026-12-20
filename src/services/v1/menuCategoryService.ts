@@ -1,7 +1,7 @@
 import { EntityManager } from 'typeorm'
 import { AppDataSource } from '~/configs/dataSource'
 
-import { parseParams } from '~/helpers/paramHelper'
+import { TParsedParams } from '~/helpers/paramHelper'
 import { NotFound, BadRequest } from '~/helpers/exceptionHelper'
 
 import { TCreateMenuCategoryBody, TUpdateMenuCategoryBody } from '~/validations/v1/menuCategoryValidation'
@@ -31,8 +31,7 @@ const detail = async (id: string, trx?: EntityManager) => {
 }
 
 export default {
-  getList: async (req: Req): TResGetListPaginate<MenuCategory> => {
-    const params = parseParams(req)
+  getList: async (params: TParsedParams): TResGetListPaginate<MenuCategory> => {
     return await repository.getListPaginate(MenuCategory, params)
   },
 

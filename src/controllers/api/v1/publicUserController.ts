@@ -2,7 +2,9 @@ import { response } from '~/helpers/responseHelper'
 import { parseParams } from '~/helpers/paramHelper'
 
 import publicUserService from '~/services/v1/publicUserService'
+import menuService from '~/services/v1/menuService'
 import phoneCodeService from '~/services/v1/phoneCodeService'
+import menuCategoryService from '~/services/v1/menuCategoryService'
 
 export default {
   signIn: async (req: Req, res: Res) => {
@@ -52,9 +54,31 @@ export default {
     })
   },
 
+  menu: async (req: Req, res: Res) => {
+    const params = parseParams(req, 'body')
+    const data = await menuService.getList(params)
+
+    return response(res, {
+      status: 200,
+      data,
+      message: 'Success'
+    })
+  },
+
   masterPhoneCodes: async (req: Req, res: Res) => {
     const params = parseParams(req, 'body')
     const data = await phoneCodeService.getList(params)
+
+    return response(res, {
+      status: 200,
+      data,
+      message: 'Success'
+    })
+  },
+
+  masterMenuCategory: async (req: Req, res: Res) => {
+    const params = parseParams(req, 'body')
+    const data = await menuCategoryService.getList(params)
 
     return response(res, {
       status: 200,

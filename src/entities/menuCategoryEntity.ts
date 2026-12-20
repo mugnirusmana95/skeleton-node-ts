@@ -74,7 +74,7 @@ export class MenuCategory {
     query: SelectQueryBuilder<MenuCategory>,
     params: TParsedParams
   ): SelectQueryBuilder<MenuCategory> {
-    const { statusDelete, search, orderBy } = params
+    const { statusDelete, search, isActive, orderBy } = params
 
     query
       .leftJoinAndSelect('menuCategory.file', 'file')
@@ -92,6 +92,10 @@ export class MenuCategory {
 
     if (search) {
       query.andWhere(`menuCategory.name ILIKE :search`, { search: `%${search}%` })
+    }
+
+    if (isActive !== undefined) {
+      query.andWhere(`menuCategory.isActive = :isActive`, { isActive })
     }
 
     if (orderBy && orderBy.length > 0) {

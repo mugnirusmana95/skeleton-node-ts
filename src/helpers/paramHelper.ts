@@ -94,12 +94,12 @@ const parseOrderBy = (value: unknown): TOrderByItem[] => {
     .filter((item) => item.column.length > 0)
 }
 
-export const parseParams = (req: Req, source: 'query' | 'params' | 'body' = 'query'): TParsedParams => {
+export const parseParams = (req: Req, source: 'query' | 'body' = 'query'): TParsedParams => {
   const q = source === 'query'
     ? req.query
     : source === 'body'
       ? req.body
-      : req.params
+      : undefined
 
   const page = toNumber(q.page)
   const limit = parseLimit(q.limit)
