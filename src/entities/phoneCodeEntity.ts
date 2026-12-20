@@ -75,7 +75,6 @@ export class PhoneCode {
     params: TParsedParams
   ): SelectQueryBuilder<PhoneCode> {
     const { statusDelete, search, isActive, orderBy } = params
-    console.log('params ', params)
 
     query.leftJoinAndSelect('phoneCode.country', 'country')
 
