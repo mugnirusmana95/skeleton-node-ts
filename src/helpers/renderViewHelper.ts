@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { Response } from 'express'
 import { VIEW_PATH } from '~/configs/view'
+import { InternalServer } from '~/helpers/exceptionHelper'
 
 export const RenderView = (
   res: Response,
@@ -12,7 +13,7 @@ export const RenderView = (
 
   const full = path.resolve(VIEW_PATH, clean)
   if (full !== VIEW_PATH && !full.startsWith(VIEW_PATH + path.sep)) {
-    throw new Error('Invalid view path')
+    throw new InternalServer('Invalid view path')
   }
 
   const isDir = fs.existsSync(full) && fs.statSync(full).isDirectory()

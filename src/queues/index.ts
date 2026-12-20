@@ -4,6 +4,7 @@ import {
   type JobsOptions,
 } from 'bullmq'
 import { ExtractDataType, ExtractNameType } from 'bullmq/dist/esm/types/queue-type'
+import { InternalServer } from '~/helpers/exceptionHelper'
 
 import {
   createRedisConnection,
@@ -28,7 +29,7 @@ const getDelay = (date?: Date | string): number | undefined => {
     : new Date(date).getTime()
 
   if (Number.isNaN(timestamp)) {
-    throw new Error('Invalid job delay date')
+    throw new InternalServer('Invalid job delay date')
   }
 
   return Math.max(0, timestamp - Date.now())
@@ -45,7 +46,7 @@ export const createQueue = <
 
   const getQueue = () => {
     if (!REDIS_ENABLED) {
-      throw new Error('Redis is disabled')
+      throw new InternalServer('Redis is disabled')
     }
 
     if (!queue) {

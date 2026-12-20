@@ -20,11 +20,11 @@ export const authRefreshTokenMiddleware = async (
 
   const [tokenType, authToken] = authorization.split(' ')
   if (tokenType !== 'Bearer') {
-    throw new Unauthorized('Session timeout or token is expired')
+    throw new Unauthorized('Session has timed out or token has expired')
   }
 
   if (!authToken) {
-    throw new Unauthorized('Session timeout or token is expired')
+    throw new Unauthorized('Session has timed out or token has expired')
   }
 
   const { userId, profileId, expiredAt } = encryption.decode(authToken) as { userId: string, profileId: string, expiredAt: Date }
@@ -35,7 +35,7 @@ export const authRefreshTokenMiddleware = async (
   })
 
   if (!userToken) {
-    throw new Unauthorized('Session timeout or token is expired')
+    throw new Unauthorized('Session has timed out or token has expired')
   }
 
   if (userToken?.isActive) {

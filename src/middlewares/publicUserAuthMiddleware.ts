@@ -45,13 +45,15 @@ export const publicUserAuthMiddleware = async (
     throw new Unauthorized('You need fill customer form first to access this feature')
   }
 
+  const tokenTypeAllowed = ['PublicUser', 'Bearer']
+
   const [tokenType, authToken] = authorization.split(' ')
-  if (tokenType !== 'PublicUser') {
-    throw new Unauthorized('Session timeout or token is expired')
+  if (!tokenTypeAllowed.includes(tokenType)) {
+    throw new Unauthorized('Session has timed out or token has expired')
   }
 
   if (!authToken) {
-    throw new Unauthorized('Session timeout or token is expired')
+    throw new Unauthorized('Session has timed out or token has expired')
   }
 
   const { publicUserId, publicUserAuthId, expiredAt } = encryption.decode(authToken) as { publicUserId: string, publicUserAuthId: string, expiredAt: Date }
@@ -63,18 +65,18 @@ export const publicUserAuthMiddleware = async (
 
   if (!userToken) {
     setFalsePublicUserAuth(publicUserId)
-    throw new Unauthorized('Session timeout or token is expired')
+    throw new Unauthorized('Session has timed out or token has expired')
   }
 
   if (!userToken.isActive) {
     setFalsePublicUserAuth(publicUserId)
-    throw new Unauthorized('Session timeout or token is expired')
+    throw new Unauthorized('Session has timed out or token has expired')
   }
 
   const isExpired = moment().isAfter(userToken.expiredAt)
   if (isExpired) {
     setFalsePublicUserAuth(publicUserId)
-    throw new Unauthorized('Session timeout or token is expired')
+    throw new Unauthorized('Session has timed out or token has expired')
   }
 
   const publicUserAuth = await repository.find(PublicUserAuth, {
@@ -86,12 +88,12 @@ export const publicUserAuthMiddleware = async (
 
   if (!publicUserAuth) {
     setFalseUserToken(publicUserId)
-    throw new Unauthorized('Session timeout or token is expired')
+    throw new Unauthorized('Session has timed out or token has expired')
   }
 
   if (!publicUserAuth.isActive) {
     setFalseUserToken(publicUserId)
-    throw new Unauthorized('Session timeout or token is expired')
+    throw new Unauthorized('Session has timed out or token has expired')
   }
 
   req.authPublicUser = {

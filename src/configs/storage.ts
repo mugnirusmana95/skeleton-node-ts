@@ -7,6 +7,7 @@ import { buildSignedUrl } from '~/helpers/signedUrlHelper'
 import { InternalServer } from '~/helpers/exceptionHelper'
 import { UPLOAD_PATH } from '~/helpers/uploadHelper'
 
+
 export interface StoredFile {
   id: string
   key: string
@@ -38,7 +39,7 @@ const parseEndpoint = (value: string) => {
   try {
     url = new URL(value)
   } catch {
-    throw new Error(
+    throw new InternalServer(
       `Invalid MINIO_PUBLIC_ENDPOINT "${value}". Use a full URL, e.g. https://files.contoh.com`,
     )
   }

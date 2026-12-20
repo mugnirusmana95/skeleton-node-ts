@@ -1,5 +1,6 @@
 
 import Redis, { Cluster } from 'ioredis'
+import { InternalServer } from '~/helpers/exceptionHelper'
 
 const REDIS_ENABLED = process.env.REDIS_ENABLED === 'true'
 const REDIS_CLUSTER = process.env.REDIS_CLUSTER === 'true'
@@ -12,7 +13,7 @@ const REDIS_DB = Number(process.env.REDIS_DB || 0)
 const REDIS_PREFIX = process.env.REDIS_PREFIX || '{my-app}'
 
 if (REDIS_ENABLED && REDIS_CLUSTER && !/\{[^}]+\}/.test(REDIS_PREFIX)) {
-  throw new Error(
+  throw new InternalServer(
     'REDIS_PREFIX must contain a Redis hash tag when using Redis Cluster'
   )
 }
@@ -25,7 +26,7 @@ export { REDIS_ENABLED, REDIS_PREFIX }
 
 export const createRedisConnection = (isWorker = false) => {
   if (!REDIS_ENABLED) {
-    throw new Error('Redis connection is disabled')
+    throw new InternalServer('Redis connection is disabled')
   }
 
   const redisOptions = {

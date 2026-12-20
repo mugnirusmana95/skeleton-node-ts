@@ -1,6 +1,8 @@
 import { response } from '~/helpers/responseHelper'
+import { parseParams } from '~/helpers/paramHelper'
 
 import publicUserService from '~/services/v1/publicUserService'
+import phoneCodeService from '~/services/v1/phoneCodeService'
 
 export default {
   signIn: async (req: Req, res: Res) => {
@@ -47,6 +49,17 @@ export default {
       status: 200,
       data,
       message: 'Success',
+    })
+  },
+
+  masterPhoneCodes: async (req: Req, res: Res) => {
+    const params = parseParams(req, 'body')
+    const data = await phoneCodeService.getList(params)
+
+    return response(res, {
+      status: 200,
+      data,
+      message: 'Success'
     })
   }
 }

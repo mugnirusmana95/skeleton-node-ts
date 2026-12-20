@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
 import { UPLOAD_PATH } from '~/helpers/uploadHelper'
+import { InternalServer } from '~/helpers/exceptionHelper'
 
 const SECRET = process.env.UPLOAD_URL_SECRET!
 
@@ -9,7 +10,7 @@ const sign = (key: string, expires: number) =>
 export const buildSignedUrl = (key: string, expiresIn: number) => {
   const prefix = `${UPLOAD_PATH}/`
   if (!key.startsWith(prefix)) {
-    throw new Error(`Invalid file key "${key}", expected to start with "${prefix}"`)
+    throw new InternalServer(`Invalid file key "${key}", expected to start with "${prefix}"`)
   }
 
   const expires = Math.floor(Date.now() / 1000) + expiresIn

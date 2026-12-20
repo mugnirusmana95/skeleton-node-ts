@@ -74,7 +74,8 @@ export class PhoneCode {
     query: SelectQueryBuilder<PhoneCode>,
     params: TParsedParams
   ): SelectQueryBuilder<PhoneCode> {
-    const { statusDelete, search, orderBy } = params
+    const { statusDelete, search, isActive, orderBy } = params
+    console.log('params ', params)
 
     query.leftJoinAndSelect('phoneCode.country', 'country')
 
@@ -94,6 +95,10 @@ export class PhoneCode {
         `(phoneCode.code ILIKE :like OR country.code = :exact OR country.name ILIKE :like)`,
         { like: `%${search}%`, exact: search },
       )
+    }
+
+    if (isActive !== undefined) {
+      query.andWhere('phoneCode.isActive = :isActive', { isActive })
     }
 
     if (orderBy && orderBy.length > 0) {
