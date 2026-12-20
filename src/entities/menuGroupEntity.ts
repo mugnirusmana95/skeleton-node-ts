@@ -16,7 +16,6 @@ import {
 import { EStatusDelete, TOrderDirectionType, TParsedParams } from '~/helpers/paramHelper'
 import { MenuGroupItem } from '~/entities/menuGroupItemEntity'
 import { MenuGroupDisplay } from '~/entities/menuGroupDisplayEntity'
-import { File } from '~/entities/fileEntity'
 
 export enum ELayoutMenuGroup {
   SLIDER = 1, //scroll to the right
@@ -37,17 +36,11 @@ export class MenuGroup {
   @Column({ type: 'varchar' })
   subtitle?: string | null
 
-  @Column({ type: 'uuid' })
-  fileId?: string | null
-
   @Column({ type: 'text' })
   note?: string | null
 
   @Column({ type: 'integer' })
   layout!: ELayoutMenuGroup
-
-  @Column({ type: 'text' })
-  customStyle?: string | null
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt!: Date
@@ -72,12 +65,6 @@ export class MenuGroup {
   )
   @JoinColumn({ name: 'menuGroupId' })
   menuGroupDisplay?: MenuGroupDisplay
-
-  @OneToOne(
-    () => File,
-    (model) => model.menuGroup
-  )
-  file?: File
 
   @AfterLoad()
   computeIsDeleted() {

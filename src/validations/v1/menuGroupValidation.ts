@@ -25,10 +25,6 @@ const createSchema = z.object({
     .optional()
     .nullable(),
 
-  image: imageFile
-    .optional()
-    .nullable(),
-
   layout: z
     .number('Note must be a number')
     .min(1, 'Layout is required'),
@@ -38,32 +34,6 @@ const createSchema = z.object({
     .optional()
     .nullable(),
 
-  customStyle: z.object({
-    base: z.object({
-      backgroundColor: z.string('Background color must be a string').min(1, 'Background color is required')
-    }).optional().nullable(),
-
-    border: z.object({
-      width: z.string('Border width must be a string').optional().nullable(),
-      color: z.string('Border color must be a string').optional().nullable(),
-      style: z.string('Border style must be a string').optional().nullable(),
-    }).optional().nullable(),
-
-    title: z.object({
-      color: z.string('Title color must be a string').optional().nullable(),
-      size: z.string('Title size must be a string').optional().nullable(),
-      decoration: z.string('Title decoration width must be a string').optional().nullable(),
-      weight: z.string('Title weight order width must be a string').optional().nullable(),
-    }),
-
-    subtitle: z.object({
-      color: z.string('Subtitle color must be a string').optional().nullable(),
-      size: z.string('Subtitle size must be a string').optional().nullable(),
-      decoration: z.string('Subtitle decoration width must be a string').optional().nullable(),
-      weight: z.string('Subtitle weight order width must be a string').optional().nullable(),
-    })
-  })
-    .optional().nullable(),
 
   items: z.array(
     z.object({
@@ -112,10 +82,6 @@ const updateSchema = z.object({
     .optional()
     .nullable(),
 
-  image: imageFile
-    .optional()
-    .nullable(),
-
   layout: z
     .number('Note must be a number')
     .min(1, 'Layout is required'),
@@ -124,33 +90,6 @@ const updateSchema = z.object({
     .string('Note must be a string')
     .optional()
     .nullable(),
-
-  customStyle: z.object({
-    base: z.object({
-      backgroundColor: z.string('Background color must be a string').min(1, 'Background color is required')
-    }).optional().nullable(),
-
-    border: z.object({
-      width: z.string('Border width must be a string').optional().nullable(),
-      color: z.string('Border color must be a string').optional().nullable(),
-      style: z.string('Border style must be a string').optional().nullable(),
-    }).optional().nullable(),
-
-    title: z.object({
-      color: z.string('Title color must be a string').optional().nullable(),
-      size: z.string('Title size must be a string').optional().nullable(),
-      decoration: z.string('Title decoration width must be a string').optional().nullable(),
-      weight: z.string('Title weight order width must be a string').optional().nullable(),
-    }),
-
-    subtitle: z.object({
-      color: z.string('Subtitle color must be a string').optional().nullable(),
-      size: z.string('Subtitle size must be a string').optional().nullable(),
-      decoration: z.string('Subtitle decoration width must be a string').optional().nullable(),
-      weight: z.string('Subtitle weight order width must be a string').optional().nullable(),
-    })
-  })
-    .optional().nullable(),
 
   items: z.array(
     z.object({

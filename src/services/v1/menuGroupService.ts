@@ -8,21 +8,15 @@ import { TResGetListPaginate } from '~/helpers/paginationHelper'
 
 import { TCreateMenuGroupBody, TUpdateMenuGroupBody } from '~/validations/v1/menuGroupValidation'
 
-import fileService from '~/services/v1/fileService'
 import repository, { type TUpdateManyByItem } from '~/repositories'
 import { MenuGroup } from '~/entities/menuGroupEntity'
 import { MenuGroupItem } from '~/entities/menuGroupItemEntity'
 import { MenuGroupDisplay } from '~/entities/menuGroupDisplayEntity'
-import { File } from '~/entities/fileEntity'
-
-const dirPathFile = 'menu-groups'
 
 const fullRelation: TArrayRelationType = [
-  { relation: 'menuGroup.file', alias: 'file' },
   { relation: 'menuGroup.menuGroupItems', alias: 'menuGroupItems' },
   { relation: 'menuGroupItems.menu', alias: 'menu' },
   { relation: 'menu.menuCategory', alias: 'menuCategory' },
-  { relation: 'menu.file', alias: 'file' },
   { relation: 'menu.menuConfiguration', alias: 'menuConfiguration' },
   { relation: 'menuMetaOptions.menuMetaOptions', alias: 'menuMetaOptions' }
 ]
@@ -52,48 +46,31 @@ export default {
     image?: Express.Multer.File,
     createdBy?: string
   ): Promise<MenuGroup | null> => {
-    let fileResult: File | null = null
-
-    try {
-      return AppDataSource.transaction(async (trx) => {
-        let menuGroupPayload: Partial<MenuGroup> = {
-          title: payload?.title,
-          subtitle: payload?.subtitle,
-          note: payload?.note,
-          layout: payload?.layout,
-          customStyle: JSON.stringify(payload?.customStyle ?? {})
-        }
-
-        if (image) {
-          fileResult = await fileService.save(image, dirPathFile, createdBy, trx)
-          if (fileResult) {
-            menuGroupPayload.fileId = fileResult.id
-          }
-        }
-
-        const createMenuGroup = await repository.create(MenuGroup, menuGroupPayload, trx)
-
-        const dataMenuGroupItems: Partial<MenuGroupItem>[] = []
-        for (const item of payload.items) {
-          dataMenuGroupItems.push({
-            menuGroupId: createMenuGroup.id,
-            menuId: item.menuId
-          })
-        }
-
-        if (dataMenuGroupItems.length > 0) {
-          await repository.createMany(MenuGroupItem, dataMenuGroupItems, trx)
-        }
-
-        const data = await detail(createMenuGroup.id, fullRelation, trx)
-        return data
-      })
-    } catch (error) {
-      if (fileResult) {
-        await fileService.removeStorage(fileResult).catch(() => { })
+    return AppDataSource.transaction(async (trx) => {
+      let menuGroupPayload: Partial<MenuGroup> = {
+        title: payload?.title,
+        subtitle: payload?.subtitle,
+        note: payload?.note,
+        layout: payload?.layout
       }
-      throw error
-    }
+
+      const createMenuGroup = await repository.create(MenuGroup, menuGroupPayload, trx)
+
+      const dataMenuGroupItems: Partial<MenuGroupItem>[] = []
+      for (const item of payload.items) {
+        dataMenuGroupItems.push({
+          menuGroupId: createMenuGroup.id,
+          menuId: item.menuId
+        })
+      }
+
+      if (dataMenuGroupItems.length > 0) {
+        await repository.createMany(MenuGroupItem, dataMenuGroupItems, trx)
+      }
+
+      const data = await detail(createMenuGroup.id, fullRelation, trx)
+      return data
+    })
   },
 
   show: async (id: string): Promise<MenuGroup | null> => detail(id, fullRelation),
@@ -104,112 +81,85 @@ export default {
     image?: Express.Multer.File,
     createdBy?: string
   ): Promise<MenuGroup | null> => {
-    let fileResult: File | null = null
+    return AppDataSource.transaction(async (trx) => {
+      const menuGroup = await detail(id, undefined, trx)
+      let menuGroupPayload: Partial<MenuGroup> = {
+        title: payload?.title,
+        subtitle: payload?.subtitle,
+        note: payload?.note,
+        layout: payload?.layout,
+      }
 
-    try {
-      return AppDataSource.transaction(async (trx) => {
-        const menuGroup = await detail(id, undefined, trx)
-        const lastFileId = menuGroup.fileId
-        let menuGroupPayload: Partial<MenuGroup> = {
-          title: payload?.title,
-          subtitle: payload?.subtitle,
-          note: payload?.note,
-          layout: payload?.layout,
-          customStyle: JSON.stringify(payload?.customStyle ?? {})
-        }
+      await repository.updateBy(MenuGroup,
+        { field: 'id', value: menuGroup.id },
+        menuGroupPayload,
+        trx
+      )
 
-        if (image) {
-          fileResult = await fileService.save(image, dirPathFile, createdBy, trx)
-          if (fileResult) {
-            menuGroupPayload.fileId = fileResult.id
-          }
-        }
+      const payloadMenuGroupItemsCreate: Partial<MenuGroupItem>[] = []
+      const payloadMenuGroupItemsUpdate: TUpdateManyByItem<MenuGroupItem>[] = []
+      const payloadMenuGroupItemsDelete: string[] = []
 
-        await repository.updateBy(MenuGroup,
-          { field: 'id', value: menuGroup.id },
-          menuGroupPayload,
-          trx
-        )
-
-        const payloadMenuGroupItemsCreate: Partial<MenuGroupItem>[] = []
-        const payloadMenuGroupItemsUpdate: TUpdateManyByItem<MenuGroupItem>[] = []
-        const payloadMenuGroupItemsDelete: string[] = []
-
-        for (const item of payload.items) {
-          if (item.id) {
-            payloadMenuGroupItemsUpdate.push({
-              filter: { field: 'id', value: item.id },
-              payload: {
-                menuGroupId: id,
-                menuId: item.menuId
-              }
-            })
-          } else {
-            payloadMenuGroupItemsCreate.push({
+      for (const item of payload.items) {
+        if (item.id) {
+          payloadMenuGroupItemsUpdate.push({
+            filter: { field: 'id', value: item.id },
+            payload: {
               menuGroupId: id,
               menuId: item.menuId
-            })
-          }
+            }
+          })
+        } else {
+          payloadMenuGroupItemsCreate.push({
+            menuGroupId: id,
+            menuId: item.menuId
+          })
         }
+      }
 
-        const existingItems = await repository.getBy(
+      const existingItems = await repository.getBy(
+        MenuGroupItem,
+        { field: 'menuGroupId', value: id },
+        trx
+      )
+
+      const incomingItemIds = new Set(
+        payload.items.flatMap((item) => item.id ? [item.id] : [])
+      )
+
+      for (const item of existingItems) {
+        if (!incomingItemIds.has(item.id)) {
+          payloadMenuGroupItemsDelete.push(item.id)
+        }
+      }
+
+      if (payloadMenuGroupItemsCreate.length > 0) {
+        await repository.createMany(MenuGroupItem, payloadMenuGroupItemsCreate, trx)
+      }
+
+      if (payloadMenuGroupItemsUpdate.length > 0) {
+        await repository.updateManyBy(MenuGroupItem, payloadMenuGroupItemsUpdate, trx)
+      }
+
+      if (payloadMenuGroupItemsDelete.length > 0) {
+        await repository.deleteManyBy(
           MenuGroupItem,
-          { field: 'menuGroupId', value: id },
+          {
+            field: 'id',
+            values: payloadMenuGroupItemsDelete,
+            permanentDelete: true
+          },
           trx
         )
-
-        const incomingItemIds = new Set(
-          payload.items.flatMap((item) => item.id ? [item.id] : [])
-        )
-
-        for (const item of existingItems) {
-          if (!incomingItemIds.has(item.id)) {
-            payloadMenuGroupItemsDelete.push(item.id)
-          }
-        }
-
-        if (payloadMenuGroupItemsCreate.length > 0) {
-          await repository.createMany(MenuGroupItem, payloadMenuGroupItemsCreate, trx)
-        }
-
-        if (payloadMenuGroupItemsUpdate.length > 0) {
-          await repository.updateManyBy(MenuGroupItem, payloadMenuGroupItemsUpdate, trx)
-        }
-
-        if (payloadMenuGroupItemsDelete.length > 0) {
-          await repository.deleteManyBy(
-            MenuGroupItem,
-            {
-              field: 'id',
-              values: payloadMenuGroupItemsDelete,
-              permanentDelete: true
-            },
-            trx
-          )
-        }
-
-        if (image && fileResult && lastFileId) {
-          const lastFile = await fileService.removeRecord(id, true, trx)
-          if (lastFile) {
-            await fileService.removeStorage(lastFile).catch(() => { })
-          }
-        }
-
-        const data = await detail(id, fullRelation, trx)
-        return data
-      })
-    } catch (error) {
-      if (fileResult) {
-        await fileService.removeStorage(fileResult).catch(() => { })
       }
-      throw error
-    }
+
+      const data = await detail(id, fullRelation, trx)
+      return data
+    })
   },
 
   delete: async (id: string, permanentDelete?: boolean): Promise<MenuGroup | null> => {
     return await AppDataSource.transaction(async (trx) => {
-      let deletedFile: File | null = null
-
       const menuGroup = await detail(id, null, trx)
 
       const totalUsed = await repository.count(MenuGroupDisplay, {
@@ -223,14 +173,6 @@ export default {
         throw new BadRequest('Menu group is in use and cannot be deleted')
       }
 
-      if (menuGroup?.fileId) {
-        deletedFile = await fileService.removeRecord(
-          menuGroup.fileId,
-          permanentDelete,
-          trx
-        )
-      }
-
       await repository.deleteBy(
         MenuGroup,
         {
@@ -240,10 +182,6 @@ export default {
         },
         trx
       )
-
-      if (deletedFile && permanentDelete) {
-        await fileService.removeStorage(deletedFile).catch(() => { })
-      }
 
       return menuGroup
     })

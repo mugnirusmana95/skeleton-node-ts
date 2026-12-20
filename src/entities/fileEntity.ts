@@ -17,7 +17,6 @@ import { EStatusDelete, TOrderDirectionType, TParsedParams } from '~/helpers/par
 import { User } from '~/entities/userEntity'
 import { Menu } from '~/entities/menuEntity'
 import { MenuCategory } from '~/entities/menuCategoryEntity'
-import { MenuGroup } from '~/entities/menuGroupEntity'
 
 @Entity({ schema: 'storage', name: 'files' })
 export class File {
@@ -94,12 +93,6 @@ export class File {
     (model) => model.file
   )
   menuCategory?: MenuCategory
-
-  @OneToOne(
-    () => MenuGroup,
-    (model) => model.file
-  )
-  menuGroup?: MenuGroup
 
   static filterList(
     query: SelectQueryBuilder<File>,

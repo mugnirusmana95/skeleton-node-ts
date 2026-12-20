@@ -1,5 +1,4 @@
 import express from 'express'
-import { upload } from '~/configs/upload'
 
 import menuGroupController from '~/controllers/api/v1/menuGroupController'
 
@@ -21,7 +20,6 @@ app.get(
 app.post(
   '/',
   // permissionMiddleware('menugroup.create'),
-  upload.single('image'),
   validate(menuGroupValidation.createSchema, 'body'),
   menuGroupController.create
 )
@@ -36,7 +34,6 @@ app.get(
 app.put(
   '/:id',
   // permissionMiddleware('menugroup.update'),
-  upload.single('image'),
   validate(globalValidation.detailIdSchema, 'params'),
   validate(menuGroupValidation.updateSchema, 'req'),
   menuGroupController.update
