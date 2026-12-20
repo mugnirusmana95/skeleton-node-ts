@@ -2,7 +2,7 @@ import moment from "moment"
 
 export type TParamsPage = number | undefined
 
-export const ALLOWED_LIMITS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100] as const
+export const ALLOWED_LIMITS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 10000] as const
 export type TParamsLimit = (typeof ALLOWED_LIMITS)[number] | undefined
 
 export type TOrderDirectionType = 'ASC' | 'DESC'
@@ -50,9 +50,14 @@ export const orderByRegex =
   /^([a-zA-Z0-9_]+,(ASC|DESC))(\|[a-zA-Z0-9_]+,(ASC|DESC))*$/
 
 const toNumber = (value: unknown): number | undefined => {
-  if (typeof value !== 'string') return undefined
-  const n = Number(value)
-  return Number.isFinite(n) ? n : undefined
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : undefined
+  }
+  if (typeof value === 'string' && value.trim() !== '') {
+    const n = Number(value)
+    return Number.isFinite(n) ? n : undefined
+  }
+  return undefined
 }
 
 const parseLimit = (value: unknown): TParamsLimit => {
@@ -100,9 +105,13 @@ export const parseParams = (req: Req, source: 'query' | 'body' = 'query'): TPars
     : source === 'body'
       ? req.body
       : undefined
-
+  console.log('qqq ', q.page)
+  console.log('qqq ', q.limit)
   const page = toNumber(q.page)
   const limit = parseLimit(q.limit)
+
+  console.log('page ', page)
+  console.log('limit ', limit)
 
   const search =
     typeof q.search === 'string' && q.search.trim() !== ''
