@@ -53,6 +53,7 @@ export type TDynamicQueryOptions = {
 
 export type TDynamicQueryOptionsGet = TDynamicQueryOptions & {
   withOrderBy?: TArrayOrderByType
+  withLimit?: number
 }
 
 export type TDynamicQueryDeleteOptions = TDynamicQueryOptions & {
@@ -107,6 +108,13 @@ export type TDynamicFieldValueWithGroupBy<
   K extends TStringKey<T> = TStringKey<T>,
 > = TDynamicFieldValue<T, K> & {
   withGroupBy?: TArrayGroupByType
+}
+
+export type TDynamicFieldValueWithLimit<
+  T,
+  K extends TStringKey<T> = TStringKey<T>,
+> = TDynamicFieldValue<T, K> & {
+  withLimit?: number
 }
 
 export type TDynamicFieldValueDeleteOption<
@@ -213,6 +221,16 @@ export default {
       for (const item of groupBy) {
         query.addGroupBy(item)
       }
+    }
+    return query
+  },
+
+  limit: <T extends ObjectLiteral>(
+    query: SelectQueryBuilder<T>,
+    limit?: number
+  ): SelectQueryBuilder<T> => {
+    if (typeof limit === 'number' && limit > 0) {
+      query.take(limit)
     }
     return query
   }

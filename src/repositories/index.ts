@@ -17,6 +17,7 @@ import entityHelper, {
   TDynamicFieldValueWithAddSelect,
   TDynamicFieldValueWithDeleted,
   TDynamicFieldValueWithGroupBy,
+  TDynamicFieldValueWithLimit,
   TDynamicFieldValueWithOrderBy,
   TDynamicFieldValueWithRelation,
   TDynamicFieldValueWithSelect,
@@ -126,7 +127,7 @@ export const get = async <T extends ObjectLiteral>(
   trx?: EntityManager
 ): Promise<T[]> => {
   const alias = getAlias(target, trx)
-  const { where, withSelect, withAddSelect, withRelation, withDeleted, withOrderBy, withGroupBy } = params
+  const { where, withSelect, withAddSelect, withRelation, withDeleted, withOrderBy, withGroupBy, withLimit } = params
 
   const query = getRepo(target, trx).createQueryBuilder(alias)
 
@@ -137,6 +138,7 @@ export const get = async <T extends ObjectLiteral>(
   entityHelper.condition(query, where)
   entityHelper.orderBy(query, withOrderBy)
   entityHelper.groupBy(query, withGroupBy)
+  entityHelper.limit(query, withLimit)
 
   return query.getMany()
 }
@@ -201,11 +203,12 @@ export const getBy = async <T extends ObjectLiteral, K extends TStringKey<T>>(
     TDynamicFieldValueWithRelation<T, K> &
     TDynamicFieldValueWithDeleted<T, K> &
     TDynamicFieldValueWithOrderBy<T, K> &
-    TDynamicFieldValueWithGroupBy<T, K>,
+    TDynamicFieldValueWithGroupBy<T, K> &
+    TDynamicFieldValueWithLimit<T, K>,
   trx?: EntityManager
 ): Promise<T[]> => {
   const alias = getAlias(target, trx)
-  const { field, value, withSelect, withAddSelect, withRelation, withDeleted, withOrderBy, withGroupBy } = params
+  const { field, value, withSelect, withAddSelect, withRelation, withDeleted, withOrderBy, withGroupBy, withLimit } = params
 
   const query = getRepo(target, trx).createQueryBuilder(alias)
 
@@ -215,6 +218,7 @@ export const getBy = async <T extends ObjectLiteral, K extends TStringKey<T>>(
   entityHelper.withDeleted(query, getDeletedAtColumn(target, alias, trx), withDeleted)
   entityHelper.orderBy(query, withOrderBy)
   entityHelper.groupBy(query, withGroupBy)
+  entityHelper.limit(query, withLimit)
 
   query.where(`${alias}.${String(field)} = :value`, { value })
 

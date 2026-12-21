@@ -18,6 +18,7 @@ import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
 import { Table } from '~/entities/tableEntity'
 import { PublicUser } from '~/entities/publicUserEntity'
 import { OrderItem } from '~/entities/orderItemEntity'
+import { ChatRoom } from '~/entities/chatRoomEntity'
 
 export enum EStatusOrder {
   ACTIVE_ON_CART = 1,
@@ -76,6 +77,12 @@ export class Order {
     (model) => model.order
   )
   orderItems: OrderItem[]
+
+  @OneToOne(
+    () => ChatRoom,
+    (model) => model.order
+  )
+  chatRoom: ChatRoom
 
   @AfterLoad()
   computeIsDeleted() {
