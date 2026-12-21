@@ -18,6 +18,10 @@ export const getIO = () => {
   return io
 }
 
+export const emitToRoom = (room: string, event: string, data: unknown) => {
+  io?.to(room).emit(event, data)
+}
+
 const handshakeSchema = z.object({
   as: z.enum(['staff', 'customer']),
   deviceId: z.string().min(8).max(100),
@@ -29,7 +33,7 @@ const messageSchema = z.object({
   body: z.string().trim().min(1).max(2000),
 })
 
-type Ack = (res: { ok: boolean, data?: unknown }) => void
+type Ack = (res: { ok: boolean; data?: unknown; message?: string }) => void
 
 // pakai middleware auth yang sama dengan REST, token dibaca dari cookie
 const authenticate = async (as: 'staff' | 'customer', cookies: unknown): Promise<Actor> => {
@@ -105,8 +109,11 @@ const onConnection = async (socket: Socket) => {
       await assertMember(z.uuid().parse(roomId), actor)
       await socket.join(`chat:${roomId}`)
       ack?.({ ok: true })
-    } catch {
-      ack?.({ ok: false })
+    } catch (error) {
+      ack?.({
+        ok: false,
+        message: error instanceof Error ? error.message : 'Failed to join room',
+      })
     }
   })
 
@@ -116,8 +123,11 @@ const onConnection = async (socket: Socket) => {
       const message = await saveMessage(actor, roomId, clientMessageId, body)
       getIO().to(`chat:${roomId}`).emit('chat:message', message)
       ack?.({ ok: true, data: message })
-    } catch {
-      ack?.({ ok: false })
+    } catch (error) {
+      ack?.({
+        ok: false,
+        message: error instanceof Error ? error.message : 'Failed to send message',
+      })
     }
   })
 
