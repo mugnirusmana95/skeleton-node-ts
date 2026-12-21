@@ -97,7 +97,8 @@ export const publicUserAuthMiddleware = async (
   }
 
   req.authPublicUser = {
-    token: authorization,
+    type: tokenType,
+    token: authToken,
     publicUserId,
     publicUserAuthId,
     expiredAt

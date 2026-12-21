@@ -9,6 +9,7 @@ import { TParsedParams } from '~/helpers/paramHelper'
 import { TResGetListPaginate } from '~/helpers/paginationHelper'
 
 import repository from '~/repositories'
+import { createOrderRoom } from '~/services/v1/chatService'
 import { Table } from '~/entities/tableEntity'
 import { Menu } from '~/entities/menuEntity'
 import { MenuMeta } from '~/entities/menuMetaEntity'
@@ -233,9 +234,14 @@ export default {
           tableId: params.tableId,
           publicUserId,
           publicUserName: publicUser.name,
-          status: EStatusOrder.ACTIVE
+          status: EStatusOrder.ACTIVE_ON_CART
         }
         order = await repository.create(Order, createOrderPayload, trx)
+
+        // 1 order = 1 group chat; staff ditambahkan nanti lewat addMember
+        await createOrderRoom(trx, order.id, [
+          { actorType: 'public', actorId: publicUser.id, actorName: publicUser.name, role: 'user' }
+        ])
       } else {
         message = `Item successfully added to cart, with existing transaction ${order.orderNumber}`
       }

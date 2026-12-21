@@ -1,4 +1,5 @@
 import { response } from '~/helpers/responseHelper'
+import { disconnectActor } from '~/configs/socket'
 import { parseParams } from '~/helpers/paramHelper'
 
 import publicUserService from '~/services/v1/publicUserService'
@@ -32,6 +33,7 @@ export default {
 
   signOut: async (req: Req, res: Res) => {
     const data = await publicUserService.signOut(req)
+    disconnectActor('public', String(req.authPublicUser?.publicUserId))
     res.clearCookie('publicUserToken', {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',

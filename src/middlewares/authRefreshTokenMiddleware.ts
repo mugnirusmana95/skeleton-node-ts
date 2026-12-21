@@ -43,7 +43,8 @@ export const authRefreshTokenMiddleware = async (
   }
 
   req.auth = {
-    token: '',
+    type: tokenType,
+    token: authToken,
     userId,
     profileId,
     expiredAt

@@ -17,12 +17,7 @@ import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
 
 import { OrderItem, EStatusOrderItem } from '~/entities/orderItemEntity'
 
-export enum EServingTypeOrderItem {
-  DINEIN = 1,
-  TAKEAWAY = 2
-}
-
-@Entity({ schema: 'sales', name: 'orderItems' })
+@Entity({ schema: 'sales', name: 'orderItemStatusHistories' })
 export class OrderItemStatusHistory {
   @PrimaryGeneratedColumn("uuid")
   id!: string
@@ -81,23 +76,23 @@ export class OrderItemStatusHistory {
     if (statusDelete === EStatusDelete.WITH || statusDelete === EStatusDelete.ONLY) {
       query
         .withDeleted()
-        .addSelect('orderItem.deletedAt')
+        .addSelect('orderItemStatusHistory.deletedAt')
     }
 
     if (statusDelete === EStatusDelete.ONLY) {
-      query.andWhere('orderItem.deletedAt IS NOT NULL')
+      query.andWhere('orderItemStatusHistory.deletedAt IS NOT NULL')
     }
 
     // if (search) {
-    //   query.andWhere(`orderItem.orderNumber ILIKE :search`, { search: `%${search}%` })
+    //   query.andWhere(`orderItemStatusHistory.orderNumber ILIKE :search`, { search: `%${search}%` })
     // }
 
     if (orderBy && orderBy.length > 0) {
       for (const item of orderBy) {
         const columnMap: Record<string, string> = {
-          status: 'orderItem.status',
-          createdAt: 'orderItem.createdAt',
-          updatedAt: 'orderItem.updatedAt',
+          status: 'orderItemStatusHistory.status',
+          createdAt: 'orderItemStatusHistory.createdAt',
+          updatedAt: 'orderItemStatusHistory.updatedAt',
         }
 
         const column = columnMap[item.column]
@@ -110,7 +105,7 @@ export class OrderItemStatusHistory {
         }
       }
     } else {
-      query.addOrderBy('orderItem.updatedAt', 'DESC')
+      query.addOrderBy('orderItemStatusHistory.updatedAt', 'DESC')
     }
 
     return query

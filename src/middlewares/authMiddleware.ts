@@ -48,7 +48,8 @@ export const authMiddleware = async (
   }
 
   req.auth = {
-    token: authorization,
+    type: tokenType,
+    token: authToken,
     userId,
     profileId,
     expiredAt

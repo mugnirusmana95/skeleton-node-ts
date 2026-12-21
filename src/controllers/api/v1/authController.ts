@@ -1,4 +1,5 @@
 import { response } from '~/helpers/responseHelper'
+import { disconnectActor } from '~/configs/socket'
 
 import authService from '~/services/v1/authService'
 import { TLoginAuthBody } from '~/validations/v1/authValidation'
@@ -86,6 +87,7 @@ export default {
 
   logout: async (req: Req, res: Res) => {
     const data = await authService.logout(req)
+    disconnectActor('user', String(req.auth?.userId))
 
     res.clearCookie('token', {
       httpOnly: true,

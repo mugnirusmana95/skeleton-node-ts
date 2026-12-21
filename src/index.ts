@@ -19,6 +19,7 @@ import routesWebV1 from '~/routes/web/v1'
 import { startCronJobs, stopCronJobs } from '~/crons'
 import { startWorkers, stopWorkers } from '~/workers'
 import { globalLimiter } from './configs/rateLimit'
+import { setupSocket, closeSocket } from '~/configs/socket'
 
 const app = express()
 const PORT = process.env.PORT || 3000
@@ -56,6 +57,7 @@ AppDataSource.initialize()
     const server = app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`)
     })
+    setupSocket(server)
 
     let shuttingDown = false
 
@@ -68,6 +70,7 @@ AppDataSource.initialize()
 
       await stopCronJobs()
       await stopWorkers()
+      closeSocket()
       server.close(async () => {
         if (AppDataSource.isInitialized) await AppDataSource.destroy()
         process.exit(0)

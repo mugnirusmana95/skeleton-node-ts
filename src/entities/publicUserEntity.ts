@@ -67,7 +67,7 @@ export class PublicUser {
 
   @OneToMany(
     () => Order,
-    (model) => model.table
+    (model) => model.publicUser
   )
   orders: Order[]
 

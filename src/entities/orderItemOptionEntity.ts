@@ -19,19 +19,6 @@ import { OrderItem } from '~/entities/orderItemEntity'
 import { MenuMeta } from '~/entities/menuMetaEntity'
 import { MenuMetaOption } from '~/entities/menuMetaOptionEntity'
 
-export enum EStatusOrderItem {
-  ORDERED = 1, //user add to cart
-  SENT = 2, //user send menu to chef
-  CONFIRMED = 3, //chef confirm menu
-  COOKING = 4, //chef cooking menu
-  FINISH_COOKING = 5, //menu cooked
-  DELIVERING = 6, //menu delivering to table
-  SERVED = 7, //menu delivered on table
-  PAID = 8, //menu has paid
-  COMPLETED = 9, //menu completed
-  CANCELLED = 10 //menu cancelled
-}
-
 @Entity({ schema: 'sales', name: 'orderItemOptions' })
 export class OrderItemOption {
   @PrimaryGeneratedColumn("uuid")
@@ -70,14 +57,14 @@ export class OrderItemOption {
     () => OrderItem,
     (model) => model.orderItemOptions
   )
-  @JoinColumn({ name: 'orderId' })
+  @JoinColumn({ name: 'orderItemId' })
   orderItem!: OrderItem
 
   @ManyToOne(
     () => MenuMeta,
     (model) => model.orderItemOptions
   )
-  @JoinColumn({ name: 'menuId' })
+  @JoinColumn({ name: 'menuMetaId' })
   menuMeta!: MenuMeta
 
   @ManyToOne(

@@ -17,11 +17,7 @@ export class CreateOrderTable1797300006000 implements MigrationInterface {
                 "publicUserId" uuid NULL,
                 "publicUserName" varchar NULL,
                 "status" integer NOT NULL DEFAULT 1,
-                "note" text NULL,
 
-                "confirmedAt" TIMESTAMP WITH TIME ZONE NULL,
-                "completedAt" TIMESTAMP WITH TIME ZONE NULL,
-                "cancelledAt" TIMESTAMP WITH TIME ZONE NULL,
                 "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
                 "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
                 "deletedAt" TIMESTAMP WITH TIME ZONE NULL,

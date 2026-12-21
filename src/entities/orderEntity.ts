@@ -20,9 +20,10 @@ import { PublicUser } from '~/entities/publicUserEntity'
 import { OrderItem } from '~/entities/orderItemEntity'
 
 export enum EStatusOrder {
-  ACTIVE = 1,
-  COMPLETED = 2,
-  CANCELED = 3
+  ACTIVE_ON_CART = 1,
+  ACTIVE = 2,
+  COMPLETED = 3,
+  CANCELED = 4
 }
 
 @Entity({ schema: 'sales', name: 'orders' })
@@ -44,9 +45,6 @@ export class Order {
 
   @Column({ type: 'integer' })
   status!: EStatusOrder
-
-  @Column({ type: 'text' })
-  note?: string
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt!: Date

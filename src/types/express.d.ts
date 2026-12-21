@@ -6,12 +6,14 @@ declare global {
   namespace Express {
     interface Request {
       authPublicUser?: {
+        type: 'PublicUser',
         token: string,
         publicUserId: string,
         publicUserAuthId: string,
         expiredAt: Date
       },
       auth?: {
+        type: 'Bearer',
         token: string
         userId: string
         profileId: string
