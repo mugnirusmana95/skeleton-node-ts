@@ -39,7 +39,13 @@ app.post(
   '/menu-group-displays',
   publicUserAuthMiddleware,
   validate(globalValidate.listPaginationSchema),
-  publicUserController.menu
+  publicUserController.menuGroupDisplay
+)
+
+app.post(
+  '/masters/tables',
+  validate(globalValidate.listPaginationSchema),
+  publicUserController.masterTables
 )
 
 app.post(

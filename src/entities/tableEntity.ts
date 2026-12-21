@@ -46,6 +46,7 @@ export class Table {
     (model) => model.table
   )
   publicUserAuths!: PublicUserAuth[]
+  publicUserAuth?: PublicUserAuth | null
 
   @OneToMany(
     () => Order,
@@ -66,12 +67,30 @@ export class Table {
     query: SelectQueryBuilder<Table>,
     params: TParsedParams
   ): SelectQueryBuilder<Table> {
-    const { statusDelete, search, orderBy } = params
+    const { statusDelete, search, status, orderBy } = params
+
+    if (status === 1) {
+      query.leftJoinAndMapOne(
+        'table.publicUserAuth',
+        PublicUserAuth,
+        'publicUserAuth',
+        'publicUserAuth.tableId = table.id AND publicUserAuth.isActive = :isActive',
+        { isActive: true }
+      )
+    } else {
+      query.leftJoinAndSelect('publicUserAuths.publicUser', 'publicUser')
+    }
 
     if (statusDelete === EStatusDelete.WITH || statusDelete === EStatusDelete.ONLY) {
       query
         .withDeleted()
         .addSelect('table.deletedAt')
+      if (status === 1) {
+        query.addSelect('publicUserAuth.deletedAt')
+        query.addSelect('publicUser.deletedAt')
+      } else {
+        query.addSelect('publicUserAuths.deletedAt')
+      }
     }
 
     if (statusDelete === EStatusDelete.ONLY) {
@@ -79,7 +98,7 @@ export class Table {
     }
 
     if (search) {
-      query.andWhere(`table.email ILIKE :search`, { search })
+      query.andWhere(`table.name ILIKE :search`, { search })
     }
 
     if (orderBy && orderBy.length > 0) {

@@ -3,6 +3,8 @@ import { parseParams } from '~/helpers/paramHelper'
 
 import publicUserService from '~/services/v1/publicUserService'
 import menuService from '~/services/v1/menuService'
+import menuGroupDisplayService from '~/services/v1/menuGroupDisplayService'
+import tableService from '~/services/v1/tableService'
 import phoneCodeService from '~/services/v1/phoneCodeService'
 import menuCategoryService from '~/services/v1/menuCategoryService'
 
@@ -57,6 +59,27 @@ export default {
   menu: async (req: Req, res: Res) => {
     const params = parseParams(req, 'body')
     const data = await menuService.getList(params)
+
+    return response(res, {
+      status: 200,
+      data,
+      message: 'Success'
+    })
+  },
+
+  menuGroupDisplay: async (req: Req, res: Res) => {
+    const data = await menuGroupDisplayService.show()
+
+    return response(res, {
+      status: 200,
+      data,
+      message: 'Success'
+    })
+  },
+
+  masterTables: async (req: Req, res: Res) => {
+    const params = parseParams(req, 'body')
+    const data = await tableService.getList(params)
 
     return response(res, {
       status: 200,
