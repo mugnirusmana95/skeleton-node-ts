@@ -27,6 +27,9 @@ export class Table {
   @Column({ type: 'integer' })
   seat?: number
 
+  @Column({ type: 'boolean' })
+  isActive!: boolean
+
   @Column({ type: 'text' })
   description?: string
 

@@ -56,6 +56,51 @@ export default {
     })
   },
 
+  addToCart: async (req: Req, res: Res) => {
+    const body = req.body
+    const publicUserId = String(req?.authPublicUser?.publicUserId)
+    const result = await publicUserService.addToCart(body, publicUserId)
+
+    return response(res, {
+      status: 200,
+      data: result.data,
+      message: result.message
+    })
+  },
+
+  getCart: async (req: Req, res: Res) => {
+    const publicUserId = String(req.authPublicUser?.publicUserId)
+    const data = await publicUserService.getCart(publicUserId)
+
+    return response(res, {
+      status: 200,
+      data,
+      message: 'Success'
+    })
+  },
+
+  getTransaction: async (req: Req, res: Res) => {
+    const params = parseParams(req.body)
+    const data = await publicUserService.getTransaction(params)
+
+    return response(res, {
+      status: 200,
+      data,
+      message: 'Success'
+    })
+  },
+
+  getDetailTransaction: async (req: Req, res: Res) => {
+    const orderNumber = String(req.params.orderNumber)
+    const data = await publicUserService.getDetailTransaction(orderNumber)
+
+    return response(res, {
+      status: 200,
+      data,
+      message: 'Success'
+    })
+  },
+
   menu: async (req: Req, res: Res) => {
     const params = parseParams(req, 'body')
     const data = await menuService.getList(params)

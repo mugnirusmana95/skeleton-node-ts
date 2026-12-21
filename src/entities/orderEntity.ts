@@ -43,19 +43,10 @@ export class Order {
   publicUserName!: string
 
   @Column({ type: 'integer' })
-  status?: EStatusOrder
+  status!: EStatusOrder
 
   @Column({ type: 'text' })
   note?: string
-
-  @Column({ type: 'timestamp' })
-  confirmedAt?: Date
-
-  @Column({ type: 'timestamp' })
-  completedAt?: Date
-
-  @Column({ type: 'timestamp' })
-  cancelledAt?: Date
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt!: Date

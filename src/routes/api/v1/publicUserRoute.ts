@@ -29,6 +29,12 @@ app.get(
 )
 
 app.post(
+  '/add-to-carts',
+  publicUserAuthMiddleware,
+  publicUserController.addToCart
+)
+
+app.post(
   '/menus',
   publicUserAuthMiddleware,
   validate(globalValidate.listPaginationSchema),

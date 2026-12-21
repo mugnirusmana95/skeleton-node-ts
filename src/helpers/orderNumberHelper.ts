@@ -17,5 +17,5 @@ export function getDatePrefix(date = new Date()): string {
   }).formatToParts(date)
 
   const get = (type: string) => parts.find((p) => p.type === type)!.value
-  return `${get('year')}${get('month')}${get('day')}`
+  return `INV-${get('year')}${get('month')}${get('day')}`
 }

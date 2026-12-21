@@ -22,16 +22,15 @@ import { OrderItemOption } from '~/entities/orderItemOptionEntity'
 
 export enum EStatusOrderItem {
   ORDERED = 1, //user add to cart
-  SENT = 2, //user send menu to chef
+  PAID = 2, //user send menu to chef
   CONFIRMED = 3, //chef confirm menu
   COOKING = 4, //chef cooking menu
   FINISH_COOKING = 5, //menu cooked
   DELIVERING = 6, //menu delivering to table
   SERVED = 7, //menu delivered on table
-  PAID = 8, //menu has paid
-  COMPLETED = 9, //menu completed
-  REQUEST_CANCELLED = 10, //user request cancelled menu
-  CANCELLED = 11 //menu cancelled
+  COMPLETED = 8, //menu completed
+  REQUEST_CANCELLED = 9, //user request cancelled menu
+  CANCELLED = 10 //menu cancelled
 }
 
 export enum EServingTypeOrderItem {
@@ -45,10 +44,10 @@ export class OrderItem {
   id!: string
 
   @Column({ type: 'uuid' })
-  orderId?: string
+  orderId!: string
 
   @Column({ type: 'uuid' })
-  menuId?: string
+  menuId!: string
 
   @Column({ type: 'varchar' })
   menuName!: string
@@ -57,10 +56,13 @@ export class OrderItem {
   basePrice!: number
 
   @Column({ type: 'integer' })
+  realPrice!: number
+
+  @Column({ type: 'integer' })
   servingType!: EServingTypeOrderItem
 
   @Column({ type: 'integer' })
-  qty: number
+  qty!: number
 
   @Column({ type: 'integer' })
   status!: EStatusOrderItem
