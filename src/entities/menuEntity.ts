@@ -152,7 +152,9 @@ export class Menu {
       for (const item of orderBy) {
         const columnMap: Record<string, string> = {
           name: 'menu.name',
-          price: 'menu.basePrice',
+          categoryName: 'menu?.menuCategory?.name',
+          basePrice: 'menu.basePrice',
+          realPrice: 'menu.realPrice',
           createdAt: 'menu.createdAt',
           updatedAt: 'menu.updatedAt',
         }

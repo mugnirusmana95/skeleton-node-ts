@@ -16,7 +16,8 @@ export default {
   },
 
   create: async (req: Req, res: Res) => {
-    const data = await menuService.create(req.body)
+    const image = req.file
+    const data = await menuService.create(req.body, image, req.auth?.userId)
 
     return response(res, {
       status: 201,
@@ -38,7 +39,8 @@ export default {
 
   update: async (req: Req, res: Res) => {
     const id = String(req.params.id)
-    const data = await menuService.update(id, req.body)
+    const image = req.file
+    const data = await menuService.update(id, req.body, image, req.auth?.userId)
 
     return response(res, {
       status: 200,

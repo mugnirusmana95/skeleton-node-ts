@@ -44,8 +44,8 @@ export default {
           categoryId: payload?.categoryId,
           name: payload.name,
           slug: payload.slug,
-          basePrice: payload.basePrice,
-          realPrice: payload.realPrice,
+          basePrice: Number(payload.basePrice),
+          realPrice: Number(payload.realPrice),
           isActive: payload.isActive,
           description: payload.description
         }
@@ -81,8 +81,8 @@ export default {
         let menuPayload: Partial<Menu> = {
           categoryId: payload?.categoryId,
           name: payload.name,
-          basePrice: payload.basePrice,
-          realPrice: payload.realPrice,
+          basePrice: Number(payload.basePrice),
+          realPrice: Number(payload.realPrice),
           isActive: payload.isActive,
           description: payload.description
         }

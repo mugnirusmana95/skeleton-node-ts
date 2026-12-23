@@ -21,11 +21,11 @@ const createSchema = z.object({
   image: imageFile.optional().nullable(),
 
   basePrice: z
-    .number('Base price must be a number')
+    .string('Base price must be a number')
     .min(1, 'Base price is required'),
 
   realPrice: z
-    .number('Real price must be a number')
+    .string('Real price must be a number')
     .min(1, 'Real price is required'),
 
   isActive: booleanSchema(),
@@ -36,8 +36,10 @@ const createSchema = z.object({
     .nullable(),
 }).superRefine(async (data, ctx) => {
   const { name, basePrice, realPrice, slug } = data
+  const base = Number(basePrice)
+  const real = Number(realPrice)
 
-  if (realPrice > basePrice) {
+  if (!Number.isNaN(base) && !Number.isNaN(real) && real > base) {
     ctx.addIssue({
       code: 'custom',
       path: ['basePrice'],
@@ -96,11 +98,11 @@ const updateSchema = z.object({
   image: imageFile.optional().nullable(),
 
   basePrice: z
-    .number('Base price must be a number')
+    .string('Base price must be a number')
     .min(1, 'Base price is required'),
 
   realPrice: z
-    .number('Real price must be a number')
+    .string('Real price must be a number')
     .min(1, 'Real price is required'),
 
   isActive: booleanSchema(),
