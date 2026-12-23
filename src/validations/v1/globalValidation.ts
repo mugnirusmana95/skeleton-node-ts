@@ -126,8 +126,8 @@ const baseListSchema = z.object({
   villageId: z.string().optional().nullable(),
   zipCodeId: z.string().optional().nullable(),
   userId: z.string().optional().nullable(),
-
   status: z.unknown().optional().nullable(),
+  menuCategoryId: z.string().optional().nullable()
 })
 
 const listSchema = baseListSchema.superRefine(validateDateRange)

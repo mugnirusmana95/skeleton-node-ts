@@ -108,7 +108,7 @@ export class Menu {
     params: TParsedParams,
     customRelation?: TArrayRelationType
   ): SelectQueryBuilder<Menu> {
-    const { statusDelete, search, isActive, orderBy } = params
+    const { statusDelete, search, menuCategoryId, isActive, orderBy } = params
 
     if (customRelation && customRelation.length > 0) {
       for (const item of customRelation) {
@@ -142,6 +142,10 @@ export class Menu {
 
     if (search) {
       query.andWhere(`menu.name ILIKE :search`, { search: `%${search}%` })
+    }
+
+    if (menuCategoryId) {
+      query.andWhere(`menu.categoryId = :menuCategoryId`, { menuCategoryId })
     }
 
     if (isActive !== undefined) {

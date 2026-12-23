@@ -114,7 +114,10 @@ const updateSchema = z.object({
 }).superRefine(async (data, ctx) => {
   const { id, name, basePrice, realPrice } = data
 
-  if (realPrice > basePrice) {
+  const base = Number(basePrice)
+  const real = Number(realPrice)
+
+  if (!Number.isNaN(base) && !Number.isNaN(real) && real > base) {
     ctx.addIssue({
       code: 'custom',
       path: ['basePrice'],
