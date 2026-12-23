@@ -162,7 +162,7 @@ const detailIdSchema = z.object({
 })
 
 const deleteSchema = z.object({
-  permanentDelete: booleanSchema(),
+  permanentDelete: booleanSchema().nullable().optional(),
 })
 
 export default {

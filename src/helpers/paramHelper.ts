@@ -105,13 +105,8 @@ export const parseParams = (req: Req, source: 'query' | 'body' = 'query'): TPars
     : source === 'body'
       ? req.body
       : undefined
-  console.log('qqq ', q.page)
-  console.log('qqq ', q.limit)
   const page = toNumber(q.page)
   const limit = parseLimit(q.limit)
-
-  console.log('page ', page)
-  console.log('limit ', limit)
 
   const search =
     typeof q.search === 'string' && q.search.trim() !== ''

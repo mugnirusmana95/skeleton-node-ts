@@ -2,6 +2,7 @@ import helmet from 'helmet'
 import type { Response } from 'express'
 
 export const helmetMiddleware = helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
   contentSecurityPolicy: {
     useDefaults: true,
     directives: {
