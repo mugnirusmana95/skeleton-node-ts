@@ -14,7 +14,14 @@ const corsOptions: CorsOptions = {
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Timezone'],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'X-Timezone',
+    'X-Locale',
+    'X-Theme-Mode',
+    'X-Theme-Name',
+  ],
   maxAge: 86400,
 }
 

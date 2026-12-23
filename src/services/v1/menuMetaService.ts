@@ -57,7 +57,7 @@ export default {
         { relation: 'menuMeta.menuMetaOptions', alias: 'menuMetaOptions' }
       ],
       withOrderBy: [
-        { orderBy: 'menuMetaOptions.createdAt', direction: 'ASC' }
+        { orderBy: 'menuMetaOptions.sequence', direction: 'ASC' }
       ]
     })
 

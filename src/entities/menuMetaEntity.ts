@@ -114,7 +114,7 @@ export class MenuMeta {
       query.addOrderBy('menuMeta.updatedAt', 'DESC')
     }
 
-    query.addOrderBy('menuMetaOptions.createdAt', 'ASC')
+    query.addOrderBy('menuMetaOptions.sequence', 'ASC')
 
     return query
   }
