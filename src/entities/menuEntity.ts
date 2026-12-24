@@ -78,7 +78,7 @@ export class Menu {
 
   @OneToMany(
     () => MenuConfiguration,
-    (model) => model.menuMeta
+    (model) => model.menu
   )
   menuConfigurations: MenuConfiguration[]
 
@@ -118,6 +118,7 @@ export class Menu {
       query
         .leftJoinAndSelect('menu.menuCategory', 'menuCategory')
         .leftJoinAndSelect('menu.file', 'file')
+        .leftJoinAndSelect('menu.menuConfigurations', 'menuConfigurations')
     }
 
     if (statusDelete === EStatusDelete.WITH || statusDelete === EStatusDelete.ONLY) {
@@ -133,6 +134,7 @@ export class Menu {
           .addSelect('menu.deletedAt')
           .addSelect('menuCategory.deletedAt')
           .addSelect('file.deletedAt')
+          .addSelect('menuConfigurations.deletedAt')
       }
     }
 
@@ -156,7 +158,7 @@ export class Menu {
       for (const item of orderBy) {
         const columnMap: Record<string, string> = {
           name: 'menu.name',
-          categoryName: 'menu?.menuCategory?.name',
+          categoryName: 'menuCategory.name',
           basePrice: 'menu.basePrice',
           realPrice: 'menu.realPrice',
           createdAt: 'menu.createdAt',
@@ -174,6 +176,14 @@ export class Menu {
       }
     } else {
       query.addOrderBy('menu.updatedAt', 'DESC')
+    }
+
+    const joinedAliases = new Set(query.expressionMap.aliases.map((a) => a.name))
+    if (joinedAliases.has('menuConfigurations')) {
+      query.addOrderBy('menuConfigurations.sequence', 'ASC')
+    }
+    if (joinedAliases.has('menuMetaOptions')) {
+      query.addOrderBy('menuMetaOptions.sequence', 'ASC')
     }
 
     return query

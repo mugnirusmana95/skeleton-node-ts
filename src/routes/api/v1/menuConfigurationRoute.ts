@@ -1,12 +1,12 @@
 import express from 'express'
 
-import menuCategoryController from '~/controllers/api/v1/menuCategoryController'
+import menuConfigurationController from '~/controllers/api/v1/menuConfigurationController'
 
 import { validate } from '~/middlewares/validationMiddleware'
 import { permissionMiddleware } from '~/middlewares/permissionMiddleware'
 
 import globalValidation from '~/validations/v1/globalValidation'
-import menuCategoryValidation from '~/validations/v1/menuCategoryValidation'
+import menuConfigurationValidation from '~/validations/v1/menuConfigurationValidation'
 
 const app = express()
 
@@ -14,21 +14,22 @@ app.get(
   '/',
   // permissionMiddleware('menuconfiguration.index'),
   validate(globalValidation.listPaginationSchema, 'query'),
-  menuCategoryController.getList
+  menuConfigurationController.getList
 )
 
 app.get(
   '/:menuId',
   // permissionMiddleware('menuconfiguration.show'),
-  validate(globalValidation.detailIdSchema, 'params'),
-  menuCategoryController.show
+  // validate(globalValidation.detailIdSchema, 'params'),
+  menuConfigurationController.show
 )
 
 app.put(
   '/:menuId',
   // permissionMiddleware('menuconfiguration.update'),
-  validate(globalValidation.detailIdSchema, 'params'),
-  menuCategoryController.update
+  // validate(globalValidation.detailIdSchema, 'params'),
+  validate(menuConfigurationValidation.updateSchema, 'req'),
+  menuConfigurationController.update
 )
 
 export default app

@@ -8,12 +8,11 @@ import { booleanSchema } from '~/validations/v1/globalValidation'
 export type TCreateMenuMetaBody = z.infer<typeof createMenuMetaSchema>
 export type TUpdateMenuMetaBody = z.infer<typeof updateMenuMetaSchema>
 
-const validateOptionSequences = async (
+const validateOptionSequences = (
   options: {
     id?: string | null
     sequence: number
-  }[],
-  menuMetaId?: string
+  }[]
 ) => {
   const issues: {
     index: number
@@ -28,52 +27,13 @@ const validateOptionSequences = async (
     sequenceMap.set(item.sequence, indexes)
   }
 
-  for (const [sequence, indexes] of sequenceMap) {
+  for (const [, indexes] of sequenceMap) {
     if (indexes.length > 1) {
       indexes.forEach((index) => {
         issues.push({
           index,
           message: 'Option sequence already exists',
         })
-      })
-
-      continue
-    }
-  }
-
-  if (!menuMetaId) {
-    return issues
-  }
-
-  const incomingOptionIds = new Set(
-    options.flatMap((item) => item.id ? [item.id] : [])
-  )
-
-  const existingOptions = await repository.get(MenuMetaOption, {
-    where: {
-      condition: `
-        menuMetaOption.menuMetaId = :menuMetaId
-      `,
-      value: {
-        menuMetaId,
-      },
-    },
-    withDeleted: true,
-  })
-
-  const remainingOptions = existingOptions.filter(
-    (item) => !incomingOptionIds.has(item.id)
-  )
-
-  for (const [index, item] of options.entries()) {
-    const sequenceExist = remainingOptions.some(
-      (existing) => existing.sequence === item.sequence
-    )
-
-    if (sequenceExist) {
-      issues.push({
-        index,
-        message: 'Option sequence already exists',
       })
     }
   }
@@ -234,7 +194,7 @@ const updateMenuMetaSchema = z.object({
     }
   }
 
-  const sequenceIssues = await validateOptionSequences(options, id)
+  const sequenceIssues = await validateOptionSequences(options)
 
   for (const issue of sequenceIssues) {
     ctx.addIssue({

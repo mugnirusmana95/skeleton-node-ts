@@ -36,6 +36,7 @@ export type TParsedParams = {
   zipCodeId?: string | undefined
   userId?: string | undefined
   status?: unknown
+  withoutIds?: string[]
   menuCategoryId?: string
 }
 
@@ -196,6 +197,11 @@ export const parseParams = (req: Req, source: 'query' | 'body' = 'query'): TPars
       ? q.status
       : undefined
 
+  const withoutIds =
+    typeof q.withoutIds === 'string' && q.withoutIds !== ''
+      ? q.withoutIds.split(',')
+      : []
+
   const menuCategoryId =
     q.menuCategoryId && typeof q.menuCategoryId === 'string'
       ? q.menuCategoryId
@@ -221,6 +227,7 @@ export const parseParams = (req: Req, source: 'query' | 'body' = 'query'): TPars
     villageId,
     zipCodeId,
     status,
+    withoutIds,
     menuCategoryId
   }
 }

@@ -184,7 +184,7 @@ const updateSchema = z.object({
     }
 
     if (inputType === EInputTypeMenuConfiguration.SINGLE) {
-      if (minSelect < 0 || minSelect > 1) {
+      if (minSelect > 1) {
         ctx.addIssue({
           code: 'custom',
           path: ['configurations', index, 'minSelect'],

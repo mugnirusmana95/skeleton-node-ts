@@ -69,7 +69,16 @@ export class MenuMeta {
     query: SelectQueryBuilder<MenuMeta>,
     params: TParsedParams
   ): SelectQueryBuilder<MenuMeta> {
-    const { statusDelete, search, isActive, orderBy } = params
+    const {
+      statusDelete,
+      search,
+      withoutIds,
+      isActive,
+      orderBy,
+      date,
+      startDate,
+      endDate
+    } = params
 
     query
       .leftJoinAndSelect('menuMeta.menuMetaOptions', 'menuMetaOptions')
@@ -85,12 +94,27 @@ export class MenuMeta {
       query.andWhere('menuMeta.deletedAt IS NOT NULL')
     }
 
+    if (withoutIds && withoutIds.length > 0) {
+      query.andWhere('menuMeta.id NOT IN (:...withoutIds)', { withoutIds })
+    }
+
     if (search) {
       query.andWhere(`menuMeta.name ILIKE :search`, { search: `%${search}%` })
     }
 
     if (isActive !== undefined) {
       query.andWhere(`menuMeta.isActive = :isActive`, { isActive })
+    }
+
+    if (date) {
+      query.andWhere(`menuMeta.createdAt = :date`, { date })
+    }
+
+    if (startDate && endDate) {
+      query.andWhere('menuMeta.createdAt BETWEEN :startDate AND :endDate', {
+        startDate,
+        endDate,
+      })
     }
 
     if (orderBy && orderBy.length > 0) {

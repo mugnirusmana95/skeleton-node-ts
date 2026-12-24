@@ -12,17 +12,23 @@ import repository, { type TResGetListPaginate, type TUpdateManyByItem, type TDel
 import { Menu } from '~/entities/menuEntity'
 import { MenuConfiguration } from '~/entities/menuConfigurationEntity'
 
+const menuConfigurationRelations: TArrayRelationType = [
+  { relation: 'menu.menuCategory', alias: 'menuCategory' },
+  { relation: 'menu.file', alias: 'file' },
+  { relation: 'menu.menuConfigurations', alias: 'menuConfigurations' },
+  { relation: 'menuConfigurations.menuMeta', alias: 'menuMeta' },
+  { relation: 'menuMeta.menuMetaOptions', alias: 'menuMetaOptions' },
+]
+
 const getMenuDetail = async (id: string, trx?: EntityManager) => {
   const data = await repository.findBy(Menu, {
     field: 'id',
     value: id,
-    withRelation: [
-      { relation: 'menu.menuCategory', alias: 'menuCategory' },
-      { relation: 'menu.file', alias: 'file' },
-      { relation: 'menu.menuConfigurations', alias: 'menuConfigurations' },
-      { relation: 'menuConfigurations.menuMeta', alias: 'menuMeta' },
-      { relation: 'menuMeta.menuMetaOptions', alias: 'menuMetaOptions' },
-    ]
+    withRelation: menuConfigurationRelations,
+    withOrderBy: [
+      { orderBy: 'menuConfigurations.sequence', direction: 'ASC' },
+      { orderBy: 'menuMetaOptions.sequence', direction: 'ASC' },
+    ],
   }, trx)
 
   if (!data) {
@@ -35,12 +41,7 @@ const getMenuDetail = async (id: string, trx?: EntityManager) => {
 export default {
   getListPaginate: async (req: Req): TResGetListPaginate<Menu> => {
     const params = parseParams(req)
-    const customRelation: TArrayRelationType = [
-      { relation: 'menu.menuCategory', alias: 'menuCategory' },
-      { relation: 'menu.file', alias: 'file' },
-      { relation: 'menu.menuConfigurations', alias: 'menuConfigurations' },
-    ]
-    return await repository.getListPaginate(Menu, params, customRelation)
+    return await repository.getListPaginate(Menu, params, menuConfigurationRelations)
   },
 
   show: async (menuId: string) => getMenuDetail(menuId),
@@ -79,7 +80,8 @@ export default {
               sequence: item.sequence,
               inputType: item.inputType,
               minSelect: item.minSelect,
-              maxSelect: item.maxSelect
+              maxSelect: item.maxSelect,
+              description: item.description ?? null,
             }
           })
         } else {
@@ -89,7 +91,8 @@ export default {
             sequence: item.sequence,
             inputType: item.inputType,
             minSelect: item.minSelect,
-            maxSelect: item.maxSelect
+            maxSelect: item.maxSelect,
+            description: item.description ?? null,
           })
         }
       }
@@ -110,6 +113,18 @@ export default {
         }
       }
 
+      if (payloadMenuConfigurationDelete.length > 0) {
+        await repository.deleteManyBy(
+          MenuConfiguration,
+          {
+            field: 'id',
+            values: payloadMenuConfigurationDelete,
+            permanentDelete: true
+          },
+          trx
+        )
+      }
+
       if (payloadMenuConfigurationUpdate.length > 0) {
         await repository.updateManyBy(
           MenuConfiguration,
@@ -122,18 +137,6 @@ export default {
         await repository.createMany(
           MenuConfiguration,
           payloadMenuConfigurationCreate,
-          trx
-        )
-      }
-
-      if (payloadMenuConfigurationDelete.length > 0) {
-        await repository.deleteManyBy(
-          MenuConfiguration,
-          {
-            field: 'id',
-            values: payloadMenuConfigurationDelete,
-            permanentDelete: true
-          },
           trx
         )
       }

@@ -7,7 +7,6 @@ import {
   DeleteDateColumn,
   AfterLoad,
   SelectQueryBuilder,
-  OneToMany,
   ManyToOne,
   JoinColumn,
 } from 'typeorm'
@@ -16,7 +15,6 @@ import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
 
 import { Menu } from '~/entities/menuEntity'
 import { MenuMeta } from '~/entities/menuMetaEntity'
-import { MenuMetaOption } from '~/entities/menuMetaOptionEntity'
 
 export enum EInputTypeMenuConfiguration {
   SINGLE = 1,
@@ -46,6 +44,9 @@ export class MenuConfiguration {
   @Column({ type: 'integer' })
   maxSelect!: number
 
+  @Column({ type: 'text', nullable: true })
+  description?: string | null
+
   @CreateDateColumn({ type: 'timestamp' })
   createdAt!: Date
 
@@ -56,12 +57,6 @@ export class MenuConfiguration {
   deletedAt?: Date
 
   isDeleted?: boolean
-
-  @OneToMany(
-    () => MenuMetaOption,
-    (model) => model.menuMeta
-  )
-  menuMetaOptions?: MenuMetaOption[]
 
   @ManyToOne(
     () => Menu,

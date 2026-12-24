@@ -137,6 +137,10 @@ export default {
         }
       }
 
+      console.log('Data to Update ', payloadMenuMetaOptionsUpdate)
+      console.log('Data to Create ', payloadMenuMetaOptionsCreate)
+      console.log('Data to Remove Relation ', payloadMenuMetaOptionsRemoveRelation)
+
       if (payloadMenuMetaOptionsUpdate.length > 0) {
         await repository.updateManyBy(
           MenuMetaOption,
