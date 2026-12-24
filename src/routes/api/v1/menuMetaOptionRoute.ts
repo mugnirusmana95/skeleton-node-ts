@@ -18,18 +18,18 @@ app.get(
 )
 
 app.get(
-  '/;id',
+  '/:id',
   // permissionMiddleware('menumetaoption.index'),
   validate(globalValidation.detailIdSchema, 'params'),
   menuMetaOptionController.detail
 )
 
 app.put(
-  '/;id',
+  '/:id',
   // permissionMiddleware('menumetaoption.index'),
   validate(globalValidation.detailIdSchema, 'params'),
   validate(menuMetaOptionValidation.updateMenuMetaOptionSchema, 'req'),
-  menuMetaOptionController.getList
+  menuMetaOptionController.update
 )
 
 app.delete(

@@ -101,6 +101,10 @@ export class MenuMetaOption {
       for (const item of orderBy) {
         const columnMap: Record<string, string> = {
           name: 'menuMetaOption.name',
+          menuMetaName: 'menuMeta.name',
+          menuMetaId: 'menuMetaOption.menuMetaId',
+          additionalPrice: 'menuMetaOption.additionalPrice',
+          sequence: 'menuMetaOption.sequence',
           createdAt: 'menuMetaOption.createdAt',
           updatedAt: 'menuMetaOption.updatedAt',
         }
