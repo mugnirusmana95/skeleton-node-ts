@@ -77,6 +77,22 @@ export type TDeleteManyByItem<
   permanentDelete?: boolean
 }
 
+export type TMaxOptions<
+  T extends ObjectLiteral,
+  M extends TStringKey<T>
+> = TDynamicQueryOptions & {
+  maxColumn: M
+}
+
+export type TMaxByOptions<
+  T extends ObjectLiteral,
+  K extends TStringKey<T>,
+  M extends TStringKey<T>
+> = TDynamicFieldValueWithRelation<T, K> &
+  TDynamicFieldValueWithDeleted<T, K> & {
+    maxColumn: M
+  }
+
 const getRepo = <T extends ObjectLiteral>(
   target: EntityTarget<T>,
   trx?: EntityManager
@@ -590,6 +606,73 @@ export const getList = async <T extends ObjectLiteral>(
   return query.getMany()
 }
 
+export const max = async <
+  T extends ObjectLiteral,
+  M extends TStringKey<T>
+>(
+  target: EntityTarget<T>,
+  params: TMaxOptions<T, M>,
+  trx?: EntityManager
+): Promise<T[M] | null> => {
+  const alias = getAlias(target, trx)
+  const {
+    where,
+    withRelation,
+    withDeleted,
+    maxColumn,
+  } = params
+
+  const query = getRepo(target, trx).createQueryBuilder(alias)
+
+  entityHelper.with(query, withRelation, withDeleted)
+  entityHelper.withDeleted(
+    query,
+    getDeletedAtColumn(target, alias, trx),
+    withDeleted
+  )
+  entityHelper.condition(query, where)
+
+  query.select(`MAX(${alias}.${String(maxColumn)})`, 'max')
+
+  const result = await query.getRawOne<{ max: T[M] | null }>()
+  return result?.max ?? null
+}
+
+export const maxBy = async <
+  T extends ObjectLiteral,
+  K extends TStringKey<T>,
+  M extends TStringKey<T>
+>(
+  target: EntityTarget<T>,
+  params: TMaxByOptions<T, K, M>,
+  trx?: EntityManager
+): Promise<T[M] | null> => {
+  const alias = getAlias(target, trx)
+  const {
+    field,
+    value,
+    withRelation,
+    withDeleted,
+    maxColumn,
+  } = params
+
+  const query = getRepo(target, trx).createQueryBuilder(alias)
+
+  entityHelper.with(query, withRelation, withDeleted)
+  entityHelper.withDeleted(
+    query,
+    getDeletedAtColumn(target, alias, trx),
+    withDeleted
+  )
+
+  query
+    .select(`MAX(${alias}.${String(maxColumn)})`, 'max')
+    .where(`${alias}.${String(field)} = :value`, { value })
+
+  const result = await query.getRawOne<{ max: T[M] | null }>()
+  return result?.max ?? null
+}
+
 export const repository = {
   find,
   get,
@@ -610,6 +693,8 @@ export const repository = {
   deleteManyBy,
   getListPaginate,
   getList,
+  max,
+  maxBy
 }
 
 export default repository

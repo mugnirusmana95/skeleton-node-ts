@@ -11,6 +11,20 @@ export default {
     return await repository.getListPaginate(MenuMetaOption, params)
   },
 
+  detail: async (id: string): Promise<MenuMetaOption | null> => {
+    const data = await repository.findBy(MenuMetaOption, {
+      field: 'id',
+      value: id,
+      withRelation: [
+        { relation: 'menuMetaOption.menuMeta', alias: 'menuMeta' }
+      ]
+    })
+
+    if (!data) throw new NotFound('Menu meta option not found')
+
+    return data
+  },
+
   update: async (id: string, payload: TUpdateMenuMetaOptionBody): Promise<MenuMetaOption | null> => {
     return AppDataSource.transaction(async (trx) => {
       const data = await repository.findBy(MenuMetaOption, {
@@ -18,14 +32,27 @@ export default {
         value: id
       }, trx)
 
-      if (!data) throw new NotFound('Feature not found')
+      if (!data) throw new NotFound('Menu meta option not found')
+
+      let sequence: number = data.sequence
+
+      if (payload.menuMetaId && payload.menuMetaId !== data.menuMetaId) {
+        const maxSequence = await repository.maxBy(MenuMetaOption, {
+          field: 'menuMetaId',
+          value: payload.menuMetaId,
+          maxColumn: 'sequence'
+        }, trx)
+
+        sequence = maxSequence ? Number(maxSequence) + 1 : 1
+      }
 
       const menuMetaOptionPayload: Partial<MenuMetaOption> = {
         menuMetaId: payload.menuMetaId,
         name: payload.name,
         additionalPrice: payload.additionalPrice,
         isActive: payload.isActive,
-      } as TUpdateMenuMetaOptionBody
+        sequence
+      }
 
       await repository.updateBy(MenuMetaOption, {
         field: 'id',

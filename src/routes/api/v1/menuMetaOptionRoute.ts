@@ -17,6 +17,13 @@ app.get(
   menuMetaOptionController.getList
 )
 
+app.get(
+  '/;id',
+  // permissionMiddleware('menumetaoption.index'),
+  validate(globalValidation.detailIdSchema, 'params'),
+  menuMetaOptionController.detail
+)
+
 app.put(
   '/;id',
   // permissionMiddleware('menumetaoption.index'),

@@ -13,6 +13,17 @@ export default {
     })
   },
 
+  detail: async (req: Req, res: Res) => {
+    const id = String(req.params.id)
+    const data = await menuMetaOptionService.detail(id)
+
+    return response(res, {
+      status: 200,
+      data,
+      message: 'Success',
+    })
+  },
+
   update: async (req: Req, res: Res) => {
     const id = String(req.params.id)
     const data = await menuMetaOptionService.update(id, req.body)
