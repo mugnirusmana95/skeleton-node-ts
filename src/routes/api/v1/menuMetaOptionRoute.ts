@@ -6,6 +6,7 @@ import { validate } from '~/middlewares/validationMiddleware'
 import { permissionMiddleware } from '~/middlewares/permissionMiddleware'
 
 import globalValidation from '~/validations/v1/globalValidation'
+import menuMetaOptionValidation from '~/validations/v1/menuMetaOptionValidation'
 
 const app = express()
 
@@ -13,6 +14,14 @@ app.get(
   '/',
   // permissionMiddleware('menumetaoption.index'),
   validate(globalValidation.listPaginationSchema, 'query'),
+  menuMetaOptionController.getList
+)
+
+app.put(
+  '/;id',
+  // permissionMiddleware('menumetaoption.index'),
+  validate(globalValidation.detailIdSchema, 'params'),
+  validate(menuMetaOptionValidation.updateMenuMetaOptionSchema, 'req'),
   menuMetaOptionController.getList
 )
 

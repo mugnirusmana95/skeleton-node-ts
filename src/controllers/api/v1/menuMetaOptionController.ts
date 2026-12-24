@@ -13,6 +13,17 @@ export default {
     })
   },
 
+  update: async (req: Req, res: Res) => {
+    const id = String(req.params.id)
+    const data = await menuMetaOptionService.update(id, req.body)
+
+    return response(res, {
+      status: 200,
+      data,
+      message: 'Success',
+    })
+  },
+
   delete: async (req: Req, res: Res) => {
     const id = String(req.params.id)
     const permanentDelete = req.body.permanentDelete === true ? true : false
