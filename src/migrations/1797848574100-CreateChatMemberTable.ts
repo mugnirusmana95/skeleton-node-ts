@@ -1,30 +1,35 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class CreareaNotificationTable1797848751807 implements MigrationInterface {
-    name = 'CreareaNotificationTable1797848751807'
+export class CreateChatMemberTable1797848574100 implements MigrationInterface {
+    name = 'CreateChatMemberTable1797848574100'
     tableSchema = 'notify'
-    tableName = 'notifications'
+    tableName = 'chatMembers'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`
             CREATE TABLE "${this.tableSchema}"."${this.tableName}" (
                 "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
 
-                "actorId" uuid NOT NULL,
+                "roomId" uuid NOT NULL,
                 "actorType" varchar NOT NULL,
-                "type" varchar(40) NOT NULL,
-                "data" text NOT NULL,
+                "actorId" uuid NOT NULL,
+                "actorName" varchar NOT NULL,
+                "role" VARCHAR NOT NULL,
 
-                "readAt" TIMESTAMP WITH TIME ZONE NULL,
                 "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
                 "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
                 "deletedAt" TIMESTAMP WITH TIME ZONE NULL,
 
                 CONSTRAINT "PK_${this.tableName}_id"
-                    PRIMARY KEY ("id")
+                    PRIMARY KEY ("id"),
+                CONSTRAINT "UQ_${this.tableName}_actor"
+                    UNIQUE ("roomId", "actorType", "actorId"),
+                CONSTRAINT "FK_${this.tableName}_chatRooms_roomId"
+                    FOREIGN KEY ("roomId")
+                    REFERENCES "notify"."chatRooms"("id")
+                    ON DELETE CASCADE
+                    ON UPDATE CASCADE
             )`)
-
-        await queryRunner.query(`CREATE INDEX "IDX_notifications_actor" ON "${this.tableSchema}"."${this.tableName}" ("actorType", "actorId", "createdAt")`)
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {

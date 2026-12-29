@@ -28,6 +28,8 @@ export class OrderItemStatusHistory {
   @Column({ type: 'integer' })
   status!: EStatusOrderItem
 
+  statusText: string
+
   @Column({ type: 'uuid' })
   updatedBy?: string
 
@@ -65,6 +67,11 @@ export class OrderItemStatusHistory {
     } else {
       this.isDeleted = this.deletedAt ? true : false
     }
+  }
+
+  @AfterLoad()
+  computeStatusText() {
+    this.statusText = EStatusOrderItem[this.status] || 'UNKNOWN'
   }
 
   static filterList(

@@ -34,6 +34,8 @@ export const authMiddleware = async (
     value: authToken
   })
 
+  console.log('userToken ', userToken)
+
   if (!userToken) {
     throw new Unauthorized('Session has timed out or token has expired')
   }

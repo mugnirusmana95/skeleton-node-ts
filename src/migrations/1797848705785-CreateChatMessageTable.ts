@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class CreareaChatMessageTable1797848705785 implements MigrationInterface {
-    name = 'CreareaChatMessageTable1797848705785'
+export class CreateChatMessageTable1797848705785 implements MigrationInterface {
+    name = 'CreateChatMessageTable1797848705785'
     tableSchema = 'notify'
     tableName = 'chatMessages'
 

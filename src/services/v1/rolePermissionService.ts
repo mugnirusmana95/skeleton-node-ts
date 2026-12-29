@@ -5,6 +5,7 @@ import repository from "~/repositories"
 import { Role } from "~/entities/roleEntity"
 import { FeaturePermission } from "~/entities/featurePermissionEntity"
 import { RolePermission } from "~/entities/rolePermissionEntity"
+import { UserToken } from "~/entities/userTokenEntity"
 import { TUpdateRolePermissionBody } from "~/validations/v1/rolePermissionValidation"
 
 export default {
@@ -101,6 +102,16 @@ export default {
           }
         }
       }
+
+      await repository.update(UserToken, {
+        where: {
+          condition: 'user.roleId = :roleId',
+          value: { roleId: role.id }
+        },
+        withRelation: [
+          { relation: 'userToken.user', alias: 'user' }
+        ]
+      }, { isActive: false }, trx)
 
       const data = await repository.getBy(RolePermission, {
         field: 'roleId',

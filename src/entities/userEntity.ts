@@ -17,6 +17,7 @@ import { Role } from '~/entities/roleEntity'
 import { Profile } from '~/entities/profileEntity'
 import { UserToken } from '~/entities/userTokenEntity'
 import { File } from '~/entities/fileEntity'
+import { CartOrderItem } from '~/entities/cartOrderItemEntity'
 import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
 
 export enum EUserStatusEntity {
@@ -82,6 +83,12 @@ export class User {
     (model) => model.user
   )
   userTokens: UserToken[]
+
+  @OneToMany(
+    () => CartOrderItem,
+    (model) => model.user
+  )
+  cartOrderItems: CartOrderItem[]
 
   @OneToMany(
     () => File,

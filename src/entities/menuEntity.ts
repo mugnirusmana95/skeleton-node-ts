@@ -20,6 +20,7 @@ import { MenuCategory } from '~/entities/menuCategoryEntity'
 import { MenuConfiguration } from '~/entities/menuConfigurationEntity'
 import { File } from '~/entities/fileEntity'
 import { OrderItem } from '~/entities/orderItemEntity'
+import { CartOrderItem } from '~/entities/cartOrderItemEntity'
 import { MenuGroupItem } from '~/entities/menuGroupItemEntity'
 
 @Entity({ schema: 'master', name: 'menus' })
@@ -87,6 +88,12 @@ export class Menu {
     (model) => model.menu
   )
   orderItems: OrderItem[]
+
+  @OneToMany(
+    () => CartOrderItem,
+    (model) => model.menu
+  )
+  cartOrderItems: CartOrderItem[]
 
   @OneToMany(
     () => MenuGroupItem,

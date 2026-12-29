@@ -21,6 +21,8 @@ import { Order, EStatusOrder } from '~/entities/orderEntity'
 import { OrderItem, EStatusOrderItem, EServingTypeOrderItem } from '~/entities/orderItemEntity'
 import { OrderItemStatusHistory } from '~/entities/orderItemStatusHistoryEntity'
 import { OrderItemOption } from '~/entities/orderItemOptionEntity'
+import { CartOrderItem, EStatusCartOrderItem } from '~/entities/cartOrderItemEntity'
+import { CartOrderItemOption } from '~/entities/cartOrderItemOptionEntity'
 import { UserToken, EUserTokenTypeEntity } from '~/entities/userTokenEntity'
 
 export default {
@@ -65,7 +67,7 @@ export default {
 
       const findPublicUserData = await repository.find(PublicUserAuth, {
         where: {
-          condition: 'publicUserAuth.tableId = :tableId and publicUserAuth.isActive = :isActive',
+          condition: 'publicUserAuth.tableId = :tableId AND publicUserAuth.isActive = :isActive',
           value: {
             tableId: tableData.id,
             isActive: true
@@ -196,211 +198,139 @@ export default {
     }
   },
 
-  addToCart: async (params: TAddToCartBody, publicUserId: string): Promise<{
-    message: string,
-    data: OrderItem | null
-  }> => {
+  addToCart: async (params: TAddToCartBody, publicUserId: string): Promise<CartOrderItem | null> => {
     return AppDataSource.transaction(async (trx) => {
       const publicUser = await repository.findBy(PublicUser, {
         field: 'id',
-        value: publicUserId
+        value: publicUserId,
       }, trx)
-      if (!publicUser) throw new Unauthorized('User not found')
 
-      const table = await repository.findBy(Table, {
-        field: 'id',
-        value: params.tableId
-      }, trx)
-      if (!table) throw new NotFound('Table not found')
+      if (!publicUser) throw new Unauthorized('User not found')
 
       const menu = await repository.findBy(Menu, {
         field: 'id',
-        value: params.orderItem.menuId
+        value: params.orderItem.menuId,
       }, trx)
       if (!menu) throw new NotFound('Menu not found')
 
-      let order = await repository.find(Order, {
-        where: {
-          condition: 'order.publicUserId = :publicUserId AND order.status = :status',
-          value: { publicUserId, status: EStatusOrder.ACTIVE }
-        }
-      }, trx)
-
-      let message: string = ''
-
-      if (!order) {
-        message = 'Item successfully added to cart'
-        const createOrderPayload = {
-          tableId: params.tableId,
-          publicUserId,
-          publicUserName: publicUser.name,
-          status: EStatusOrder.ACTIVE_ON_CART
-        }
-        order = await repository.create(Order, createOrderPayload, trx)
-
-        // 1 order = 1 group chat; staff ditambahkan nanti lewat addMember
-        await createOrderRoom(trx, order.id, [
-          { actorType: 'public', actorId: publicUser.id, actorName: publicUser.name, role: 'user' }
-        ])
-      } else {
-        message = `Item successfully added to cart, with existing transaction ${order.orderNumber}`
-      }
-
-      if (!order) throw new NotFound('Order not found')
-
+      const normalizedNote = (params.orderItem.note ?? '').trim()
       const incomingMetas = params.orderItem.menuMetas ?? []
-      const resolvedOptions: Array<{
-        menuMetaId: string
-        menuMetaOptionId: string
-        metaName: string
-        optionName: string
-        additionalPrice: number
-      }> = []
-
-      for (const item of incomingMetas) {
-        const menuMeta = await repository.findBy(MenuMeta, {
-          field: 'id',
-          value: item.menuMetaId
-        }, trx)
-        if (!menuMeta) throw new NotFound('Menu Meta not found')
-
-        const menuMetaOption = await repository.findBy(MenuMetaOption, {
-          field: 'id',
-          value: item.menuMetaOptionId
-        }, trx)
-        if (!menuMetaOption) throw new NotFound('Menu Meta Option not found')
-
-        resolvedOptions.push({
-          menuMetaId: menuMeta.id,
-          menuMetaOptionId: menuMetaOption.id,
-          metaName: menuMeta.name,
-          optionName: menuMetaOption.name,
-          additionalPrice: menuMetaOption.additionalPrice
-        })
-      }
 
       const buildOptionSignature = (
-        options: Array<{ menuMetaId?: string | null; menuMetaOptionId?: string | null }>
-      ): string => {
-        return options
+        options: { menuMetaId?: string | null; menuMetaOptionId?: string | null }[]
+      ) =>
+        options
           .map((opt) => `${opt.menuMetaId ?? ''}:${opt.menuMetaOptionId ?? ''}`)
           .sort()
           .join('|')
-      }
 
-      const incomingSignature = buildOptionSignature(resolvedOptions)
+      const incomingSignature = buildOptionSignature(incomingMetas)
 
-      const existingItems = await repository.get(OrderItem, {
+      const existingCartItems: CartOrderItem[] = (await repository.get(CartOrderItem, {
         where: {
-          condition: 'orderItem.orderId = :orderId AND orderItem.menuId = :menuId',
-          value: { orderId: order.id, menuId: menu.id }
+          condition:
+            'cartOrderItem.publicUserId = :publicUserId AND cartOrderItem.menuId = :menuId AND cartOrderItem.servingType = :servingType AND cartOrderItem.status = :status AND cartOrderItem.note = :note',
+          value: {
+            publicUserId: publicUser.id,
+            menuId: menu.id,
+            servingType: params.orderItem.servingType,
+            status: EStatusCartOrderItem.CART,
+            note: normalizedNote,
+          },
         },
         withRelation: [
-          { relation: 'orderItem.orderItemOptions', alias: 'orderItemOptions' }
-        ]
-      }, trx)
+          { relation: 'cartOrderItem.cartOrderItemOptions', alias: 'cartOrderItemOptions' },
+        ],
+      }, trx)) ?? []
 
-      const matchedOrderItem = existingItems.find((existing) => {
-        const existingOptions = existing.orderItemOptions ?? []
-        if (existingOptions.length !== resolvedOptions.length) return false
-
-        const existingSignature = buildOptionSignature(existingOptions)
+      const matchedItem = existingCartItems.find((item) => {
+        const existingSignature = buildOptionSignature(
+          item.cartOrderItemOptions ?? []
+        )
         return existingSignature === incomingSignature
       })
 
-      let targetOrderItemId: string
+      let targetCartOrderItemId: string
 
-      if (matchedOrderItem) {
-        const newQty = matchedOrderItem.qty + params.orderItem.qty
-        await repository.updateBy(OrderItem, {
+      if (matchedItem) {
+        await repository.updateBy(CartOrderItem, {
           field: 'id',
-          value: matchedOrderItem.id,
+          value: matchedItem.id,
         }, {
-          qty: newQty
+          qty: matchedItem.qty + params.orderItem.qty,
         }, trx)
 
-        targetOrderItemId = matchedOrderItem.id
+        targetCartOrderItemId = matchedItem.id
       } else {
-        const totalAdditionalPrice = resolvedOptions.reduce(
-          (sum, opt) => sum + Number(opt.additionalPrice || 0),
-          0
-        )
-
-        const createOrderItemPayload = {
-          orderId: order.id,
+        const createCartOrderItemPayload = {
+          publicUserId: publicUser.id,
           menuId: menu.id,
           menuName: menu.name,
           basePrice: menu.basePrice ?? 0,
-          realPrice: (menu.basePrice ?? 0) + totalAdditionalPrice,
+          realPrice: menu.realPrice,
           servingType: params.orderItem.servingType,
           qty: params.orderItem.qty,
-          status: EStatusOrderItem.ORDERED,
-          note: params.orderItem.note ?? ''
+          status: EStatusCartOrderItem.CART,
+          note: normalizedNote,
         }
-        const orderItem = await repository.create(OrderItem, createOrderItemPayload, trx)
+        const cartOrderItem = await repository.create(CartOrderItem, createCartOrderItemPayload, trx)
+        targetCartOrderItemId = cartOrderItem.id
 
-        const createOrderItemStatusHistoryPayload = {
-          orderItemId: orderItem.id,
-          status: EStatusOrderItem.ORDERED,
-          updatedBy: publicUser.id,
-          updatedByName: publicUser.name,
-          updatedByRoleName: 'User',
-          note: params.orderItem.note ?? ''
-        }
-        await repository.create(OrderItemStatusHistory, createOrderItemStatusHistoryPayload, trx)
+        for (const opt of incomingMetas) {
+          const menuMeta = await repository.findBy(MenuMeta, {
+            field: 'id',
+            value: opt?.menuMetaId,
+          }, trx)
 
-        for (const opt of resolvedOptions) {
-          await repository.create(OrderItemOption, {
-            orderItemId: orderItem.id,
+          const menuMetaOption = await repository.findBy(MenuMetaOption, {
+            field: 'id',
+            value: opt?.menuMetaOptionId,
+          }, trx)
+
+          await repository.create(CartOrderItemOption, {
+            cartOrderItemId: cartOrderItem.id,
             menuMetaId: opt.menuMetaId,
             menuMetaOptionId: opt.menuMetaOptionId,
-            metaName: opt.metaName,
-            optionName: opt.optionName,
-            additionalPrice: opt.additionalPrice
+            metaName: menuMeta?.name,
+            optionName: menuMetaOption?.name,
+            additionalPrice: menuMetaOption?.additionalPrice,
           }, trx)
         }
-
-        targetOrderItemId = orderItem.id
       }
 
-      const data = await repository.findBy(OrderItem, {
+      const data = await repository.findBy(CartOrderItem, {
         field: 'id',
-        value: targetOrderItemId,
+        value: targetCartOrderItemId,
         withRelation: [
-          { relation: 'orderItem.order', alias: 'order' },
-          { relation: 'orderItem.menu', alias: 'menu' },
-          { relation: 'orderItem.orderItemStatusHistories', alias: 'orderItemStatusHistories' },
-          { relation: 'orderItem.orderItemOptions', alias: 'orderItemOptions' },
-          { relation: 'orderItemOptions.menuMeta', alias: 'menuMeta' },
-          { relation: 'orderItemOptions.menuMetaOption', alias: 'menuMetaOption' },
-        ]
+          { relation: 'cartOrderItem.menu', alias: 'menu' },
+          { relation: 'cartOrderItem.cartOrderItemOptions', alias: 'cartOrderItemOptions' },
+          { relation: 'cartOrderItemOptions.menuMeta', alias: 'menuMeta' },
+          { relation: 'cartOrderItemOptions.menuMetaOption', alias: 'menuMetaOption' },
+        ],
       }, trx)
 
-      return {
-        data,
-        message
-      }
+      return data
     })
   },
 
-  getCart: async (publicUserId: string): Promise<OrderItem[]> => {
-    const orderItem = await repository.get(OrderItem, {
+  getCart: async (publicUserId: string): Promise<CartOrderItem[]> => {
+    const orderItem = await repository.get(CartOrderItem, {
       where: {
-        condition: 'orderItem.order.publicUserId = :publicUserId, orderItem.status = :status',
-        value: { publicUserId, status: EStatusOrderItem.ORDERED }
+        condition: 'cartOrderItem.order.publicUserId = :publicUserId, cartOrderItem.status = :status',
+        value: { publicUserId, status: EStatusCartOrderItem.CART }
       },
       withRelation: [
-        { relation: 'orderItem.order', alias: 'order' },
-        { relation: 'orderItem.menu', alias: 'menu' },
-        { relation: 'orderItem.orderItemStatusHistories', alias: 'orderItemStatusHistories' },
-        { relation: 'orderItem.orderItemOptions', alias: 'orderItemOptions' },
-        { relation: 'orderItemOptions.menuMeta', alias: 'menuMeta' },
-        { relation: 'orderItemOptions.menuMetaOption', alias: 'menuMetaOption' },
+        { relation: 'cartOrderItem.menu', alias: 'menu' },
+        { relation: 'cartOrderItem.cartOrderItemOptions', alias: 'cartOrderItemOptions' },
+        { relation: 'cartOrderItemOptions.menuMeta', alias: 'menuMeta' },
+        { relation: 'cartOrderItemOptions.menuMetaOption', alias: 'menuMetaOption' },
       ]
     })
 
     return orderItem
   },
+
+  paidCart: async () => { },
 
   getTransaction: async (params: TParsedParams): TResGetListPaginate<Order> => {
     const orders = await repository.getListPaginate(Order, params)
@@ -410,7 +340,18 @@ export default {
   getDetailTransaction: async (orderNumber: string): Promise<Order | null> => {
     const order = await repository.findBy(Order, {
       field: 'orderNumber',
-      value: orderNumber
+      value: orderNumber,
+      withRelation: [
+        { relation: 'order.table', alias: 'table' },
+        { relation: 'order.publicUser', alias: 'publicUser' },
+        { relation: 'order.chatRoom', alias: 'chatRoom' },
+        { relation: 'order.orderItems', alias: 'orderItems' },
+        { relation: 'orderItems.menu', alias: 'menu' },
+        { relation: 'orderItems.orderItemStatusHistories', alias: 'orderItemStatusHistories' },
+        { relation: 'orderItems.orderItemOptions', alias: 'orderItemOptions' },
+        { relation: 'orderItemOptions.menuMeta', alias: 'menuMeta' },
+        { relation: 'orderItemOptions.menuMetaOption', alias: 'menuMetaOption' },
+      ]
     })
     if (!order) throw new NotFound('Order not found')
 

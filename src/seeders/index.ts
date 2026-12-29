@@ -9,6 +9,7 @@ import { insertFeaturePermissionSeeder } from '~/seeders/insertFeaturePermission
 import { insertUserSeeder } from '~/seeders/insertUserSeeder'
 import { insertCountryAndPhoneCodesSeeder } from './insertCountryAndPhoneCodesSeeder'
 import { insertIndonesianRegionalSeeder } from '~/seeders/insertIndonesianRegionalSeeder'
+import { insertRolePermissionSeeder } from '~/seeders/insertRolePermissionSeeder'
 
 dotenv.config()
 
@@ -28,32 +29,36 @@ export const runSeeders = async () => {
     console.log('🌱 STARTING THE DATABASE SEEDING PROCESS')
     console.log('============================================================\n')
 
-    console.log('[1]. Seeding insertRoleSeeder...')
+    console.log('Seeding insertRoleSeeder...')
     await insertRoleSeeder()
     console.log('✅ insertRoleSeeder finish.\n')
 
-    console.log('[2]. Seeding insertFeatureSeeder...')
+    console.log('Seeding insertFeatureSeeder...')
     await insertFeatureSeeder()
     console.log('✅ insertFeatureSeeder finish.\n')
 
-    console.log('[3]. Seeding insertPermissionSeeder...')
+    console.log('Seeding insertPermissionSeeder...')
     await insertPermissionSeeder()
     console.log('✅ insertPermissionSeeder finish.\n')
 
-    console.log('[4]. Seeding insertFeaturePermissionSeeder...')
+    console.log('Seeding insertFeaturePermissionSeeder...')
     await insertFeaturePermissionSeeder()
     console.log('✅ insertFeaturePermissionSeeder finish.\n')
 
-    console.log('[5]. Seeding insertUserSeeder...')
+    console.log('Seeding insertUserSeeder...')
     await insertUserSeeder()
     console.log('✅ insertUserSeeder finish.\n')
 
+    console.log('Seeding insertRolePermissionSeeder...')
+    await insertRolePermissionSeeder()
+    console.log('✅ insertRolePermissionSeeder finish.\n')
+
     if (runningSeederRegion) {
-      console.log('[6]. Seeding insertCountryAndPhoneCodesSeeder...')
+      console.log('Seeding insertCountryAndPhoneCodesSeeder...')
       await insertCountryAndPhoneCodesSeeder()
       console.log('✅ insertCountryAndPhoneCodesSeeder finish.\n')
 
-      console.log('[7]. Seeding insertIndonesianRegionalSeeder...')
+      console.log('Seeding insertIndonesianRegionalSeeder...')
       await insertIndonesianRegionalSeeder()
       console.log('✅ insertIndonesianRegionalSeeder finish.\n')
     }

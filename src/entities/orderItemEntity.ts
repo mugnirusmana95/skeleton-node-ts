@@ -21,16 +21,15 @@ import { OrderItemStatusHistory } from '~/entities/orderItemStatusHistoryEntity'
 import { OrderItemOption } from '~/entities/orderItemOptionEntity'
 
 export enum EStatusOrderItem {
-  ORDERED = 1, //user add to cart
-  PAID = 2, //user send menu to chef
-  CONFIRMED = 3, //chef confirm menu
-  COOKING = 4, //chef cooking menu
-  FINISH_COOKING = 5, //menu cooked
-  DELIVERING = 6, //menu delivering to table
-  SERVED = 7, //menu delivered on table
-  COMPLETED = 8, //menu completed
-  REQUEST_CANCELLED = 9, //user request cancelled menu
-  CANCELLED = 10 //menu cancelled
+  PAID = 1, //user send menu to chef
+  CONFIRMED = 2, //chef confirm menu
+  COOKING = 3, //chef cooking menu
+  FINISH_COOKING = 4, //menu cooked
+  DELIVERING = 5, //menu delivering to table
+  SERVED = 6, //menu delivered on table
+  COMPLETED = 7, //menu completed
+  REQUEST_CANCELLED = 8, //user request cancelled menu
+  CANCELLED = 9 //menu cancelled
 }
 
 export enum EServingTypeOrderItem {
@@ -66,6 +65,8 @@ export class OrderItem {
 
   @Column({ type: 'integer' })
   status!: EStatusOrderItem
+
+  statusText!: string
 
   @Column({ type: 'text' })
   note?: string
@@ -114,6 +115,11 @@ export class OrderItem {
     } else {
       this.isDeleted = this.deletedAt ? true : false
     }
+  }
+
+  @AfterLoad()
+  computeStatusText() {
+    this.statusText = EStatusOrderItem[this.status] || 'UNKNOWN'
   }
 
   static filterList(

@@ -15,6 +15,7 @@ import { EStatusDelete, TParsedParams } from '~/helpers/paramHelper'
 import { MenuMetaOption } from '~/entities/menuMetaOptionEntity'
 import { MenuConfiguration } from '~/entities/menuConfigurationEntity'
 import { OrderItemOption } from '~/entities/orderItemOptionEntity'
+import { CartOrderItemOption } from '~/entities/cartOrderItemOptionEntity'
 
 @Entity({ schema: 'master', name: 'menuMetas' })
 export class MenuMeta {
@@ -52,9 +53,15 @@ export class MenuMeta {
 
   @OneToMany(
     () => OrderItemOption,
-    (model) => model.orderItem
+    (model) => model.menuMeta
   )
   orderItemOptions: OrderItemOption[]
+
+  @OneToMany(
+    () => CartOrderItemOption,
+    (model) => model.menuMeta
+  )
+  cartOrderItemOptions: CartOrderItemOption[]
 
   @AfterLoad()
   computeIsDeleted() {
