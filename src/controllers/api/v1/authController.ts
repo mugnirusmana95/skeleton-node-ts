@@ -8,7 +8,7 @@ export default {
   login: async (req: Req, res: Res) => {
     const data = await authService.login(req.body as TLoginAuthBody)
 
-    const { token, user } = data
+    const { token, user, rolePermissions } = data
 
     res.cookie('token', `${token.type} ${token.value}`, {
       httpOnly: true,
@@ -20,7 +20,10 @@ export default {
 
     return response(res, {
       status: 200,
-      data: user,
+      data: {
+        ...user,
+        rolePermissions
+      },
       message: 'Successfully login',
     })
   },

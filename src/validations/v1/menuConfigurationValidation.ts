@@ -85,6 +85,10 @@ const validateConfiguraionSequences = async (
   return issues
 }
 
+const detailSchema = z.object({
+  menuId: z.uuid('Id must be a valid UUID'),
+})
+
 const updateSchema = z.object({
   menuId: z.uuid('ID must be an UUID'),
 
@@ -239,5 +243,6 @@ const updateSchema = z.object({
 })
 
 export default {
+  detailSchema,
   updateSchema
 }

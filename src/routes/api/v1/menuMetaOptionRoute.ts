@@ -12,21 +12,21 @@ const app = express()
 
 app.get(
   '/',
-  // permissionMiddleware('menumetaoption.index'),
+  permissionMiddleware('menumetaoption.index'),
   validate(globalValidation.listPaginationSchema, 'query'),
   menuMetaOptionController.getList
 )
 
 app.get(
   '/:id',
-  // permissionMiddleware('menumetaoption.index'),
+  permissionMiddleware('menumetaoption.show'),
   validate(globalValidation.detailIdSchema, 'params'),
   menuMetaOptionController.detail
 )
 
 app.put(
   '/:id',
-  // permissionMiddleware('menumetaoption.index'),
+  permissionMiddleware('menumetaoption.update'),
   validate(globalValidation.detailIdSchema, 'params'),
   validate(menuMetaOptionValidation.updateMenuMetaOptionSchema, 'req'),
   menuMetaOptionController.update
@@ -34,7 +34,7 @@ app.put(
 
 app.delete(
   '/:id',
-  // permissionMiddleware('menumetaoption.delete'),
+  permissionMiddleware('menumetaoption.delete'),
   validate(globalValidation.detailIdSchema, 'params'),
   validate(globalValidation.deleteSchema),
   menuMetaOptionController.delete

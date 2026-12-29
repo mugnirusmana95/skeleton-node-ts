@@ -29,28 +29,21 @@ app.use('/fe/public-user', publicUserRoute)
 app.use(
   '/feature',
   authMiddleware,
-  permissionMiddleware('su', 'role'),
+  permissionMiddleware(['su', 'feature.index']),
   featureRoute
 )
 
 app.use(
   '/feature-action',
   authMiddleware,
-  permissionMiddleware('su', 'role'),
-  featureActionRoute
-)
-
-app.use(
-  '/feature-permission',
-  authMiddleware,
-  permissionMiddleware('su', 'role'),
+  permissionMiddleware(['su', 'permission.index']),
   featureActionRoute
 )
 
 app.use(
   '/role-permission',
   authMiddleware,
-  permissionMiddleware('su', 'role'),
+  permissionMiddleware(['su', 'rolepermission.index']),
   rolePermissionRoute
 )
 

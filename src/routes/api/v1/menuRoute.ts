@@ -13,14 +13,14 @@ const app = express()
 
 app.get(
   '/',
-  // permissionMiddleware('menu.index'),
+  permissionMiddleware('menu.index'),
   validate(globalValidation.listPaginationSchema, 'query'),
   menuController.getList
 )
 
 app.post(
   '/',
-  // permissionMiddleware('menu.create'),
+  permissionMiddleware('menu.create'),
   upload.single('image'),
   validate(menuValidation.createSchema),
   menuController.create
@@ -28,14 +28,14 @@ app.post(
 
 app.get(
   '/:id',
-  // permissionMiddleware('menu.show'),
+  permissionMiddleware('menu.show'),
   validate(globalValidation.detailIdSchema, 'params'),
   menuController.show
 )
 
 app.put(
   '/:id',
-  // permissionMiddleware('menu.update'),
+  permissionMiddleware('menu.update'),
   upload.single('image'),
   validate(globalValidation.detailIdSchema, 'params'),
   validate(menuValidation.updateSchema, 'req'),
@@ -44,7 +44,7 @@ app.put(
 
 app.delete(
   '/:id',
-  // permissionMiddleware('menu.delete'),
+  permissionMiddleware('menu.delete'),
   validate(globalValidation.detailIdSchema, 'params'),
   validate(globalValidation.deleteSchema),
   menuController.delete

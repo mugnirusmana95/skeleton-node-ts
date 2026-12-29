@@ -12,22 +12,22 @@ const app = express()
 
 app.get(
   '/',
-  // permissionMiddleware('menuconfiguration.index'),
+  permissionMiddleware('menuconfiguration.index'),
   validate(globalValidation.listPaginationSchema, 'query'),
   menuConfigurationController.getList
 )
 
 app.get(
   '/:menuId',
-  // permissionMiddleware('menuconfiguration.show'),
-  // validate(globalValidation.detailIdSchema, 'params'),
+  permissionMiddleware('menuconfiguration.show'),
+  validate(menuConfigurationValidation.detailSchema, 'params'),
   menuConfigurationController.show
 )
 
 app.put(
   '/:menuId',
-  // permissionMiddleware('menuconfiguration.update'),
-  // validate(globalValidation.detailIdSchema, 'params'),
+  permissionMiddleware('menuconfiguration.update'),
+  validate(menuConfigurationValidation.detailSchema, 'params'),
   validate(menuConfigurationValidation.updateSchema, 'req'),
   menuConfigurationController.update
 )

@@ -6,6 +6,7 @@ import {
   UpdateDateColumn,
   DeleteDateColumn,
   OneToMany,
+  OneToOne,
   AfterLoad
 } from 'typeorm'
 
@@ -51,6 +52,12 @@ export class Role {
   )
   rolePermissions!: RolePermission[]
 
+  @OneToOne(
+    () => RolePermission,
+    (model) => model.role
+  )
+  rolePermission!: RolePermission
+
   @AfterLoad()
   computeIsDeleted() {
     if (typeof this.deletedAt === 'undefined' || !this.deletedAt) {
@@ -64,12 +71,25 @@ export class Role {
     query: SelectQueryBuilder<Role>,
     params: TParsedParams
   ): SelectQueryBuilder<Role> {
-    const { statusDelete, search, orderBy } = params
+    const {
+      statusDelete,
+      search,
+      withoutIds,
+      isActive,
+      date,
+      startDate,
+      endDate,
+      orderBy,
+    } = params
+
+    query
+      .leftJoinAndSelect('role.rolePermission', 'rolePermission')
 
     if (statusDelete === EStatusDelete.WITH || statusDelete === EStatusDelete.ONLY) {
       query
         .withDeleted()
         .addSelect('role.deletedAt')
+        .addSelect('rolePermission.deletedAt')
     }
 
     if (statusDelete === EStatusDelete.ONLY) {
@@ -78,6 +98,25 @@ export class Role {
 
     if (search) {
       query.andWhere(`(role.code ILIKE :search OR role.name ILIKE :search)`, { search: `%${search}%` })
+    }
+
+    if (withoutIds && withoutIds.length > 0) {
+      query.andWhere('role.id NOT IN (:...withoutIds)', { withoutIds })
+    }
+
+    if (isActive !== undefined) {
+      query.andWhere('role.isActive = :isActive', { isActive })
+    }
+
+    if (date) {
+      query.andWhere(`role.createdAt = :date`, { date })
+    }
+
+    if (startDate && endDate) {
+      query.andWhere('role.createdAt BETWEEN :startDate AND :endDate', {
+        startDate,
+        endDate,
+      })
     }
 
     if (orderBy && orderBy.length > 0) {

@@ -12,28 +12,28 @@ const app = express()
 
 app.get(
   '/',
-  // permissionMiddleware('menugroup.index'),
+  permissionMiddleware('menugroup.index'),
   validate(globalValidation.listPaginationSchema, 'query'),
   menuGroupController.getList
 )
 
 app.post(
   '/',
-  // permissionMiddleware('menugroup.create'),
+  permissionMiddleware('menugroup.create'),
   validate(menuGroupValidation.createSchema, 'body'),
   menuGroupController.create
 )
 
 app.get(
   '/:id',
-  // permissionMiddleware('menugroup.show'),
+  permissionMiddleware('menugroup.show'),
   validate(globalValidation.detailIdSchema, 'params'),
   menuGroupController.show
 )
 
 app.put(
   '/:id',
-  // permissionMiddleware('menugroup.update'),
+  permissionMiddleware('menugroup.update'),
   validate(globalValidation.detailIdSchema, 'params'),
   validate(menuGroupValidation.updateSchema, 'req'),
   menuGroupController.update
@@ -41,7 +41,7 @@ app.put(
 
 app.delete(
   '/:id',
-  // permissionMiddleware('menugroup.delete'),
+  permissionMiddleware('menugroup.delete'),
   validate(globalValidation.detailIdSchema, 'params'),
   validate(globalValidation.deleteSchema),
   menuGroupController.delete

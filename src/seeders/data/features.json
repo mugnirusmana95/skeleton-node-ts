@@ -82,5 +82,17 @@
   {
     "code": "orderitemoption",
     "name": "Order Item Option"
+  },
+  {
+    "code": "permission",
+    "name": "Permission"
+  },
+  {
+    "code": "rolepermission",
+    "name": "Role Permission"
+  },
+  {
+    "code": "call",
+    "name": "Table Call"
   }
 ]

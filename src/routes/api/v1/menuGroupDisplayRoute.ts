@@ -11,13 +11,13 @@ const app = express()
 
 app.get(
   '/',
-  // permissionMiddleware('menugroupdisplay.index'),
+  permissionMiddleware('menugroupdisplay.index'),
   menuGroupDisplayController.show
 )
 
 app.post(
   '/save',
-  // permissionMiddleware('menugroupdisplay.index'),
+  permissionMiddleware('menugroupdisplay.update'),
   validate(menuGroupDisplayValidation.updateSchema),
   menuGroupDisplayController.update
 )

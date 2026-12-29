@@ -8,6 +8,7 @@ import { BadRequest, NotFound } from '~/helpers/exceptionHelper'
 import { User, EUserStatusEntity } from '~/entities/userEntity'
 import { UserToken } from '~/entities/userTokenEntity'
 import { EUserTokenTypeEntity } from '~/entities/userTokenEntity'
+import { RolePermission } from '~/entities/rolePermissionEntity'
 
 import encryption from '~/helpers/encryptionHelper'
 import { compareHash, generateHash, generateRandomText } from '~/helpers/hashHelper'
@@ -66,13 +67,40 @@ const generateToken = async (userId: string, trx?: EntityManager) => {
     expiredAt: tokenExpiredAt.toDate()
   }, trx)
 
+  const roleId = user.role.id
+  const rolePermissions = await repository.get(RolePermission, {
+    where: {
+      condition: 'rolePermission.roleId = :roleId AND rolePermission.isActive = :isActive',
+      value: { roleId, isActive: true }
+    },
+    withRelation: [
+      { relation: 'rolePermission.featurePermission', alias: 'featurePermission' },
+      { relation: 'featurePermission.feature', alias: 'feature' },
+      { relation: 'featurePermission.featureAction', alias: 'featureAction' },
+    ]
+  }, trx)
+
+  const formattedRolePermission: string[] = []
+
+  rolePermissions?.map((item) => {
+    if (item.isActive) {
+      const feature = item.featurePermission?.feature
+      const permission = item.featurePermission?.featureAction
+      if (feature?.code && permission?.code) {
+        formattedRolePermission.push(`${feature.code}.${permission.code}`)
+      }
+    }
+    return item
+  })
+
   return {
     token: {
       type: 'Bearer',
       value: token,
       expiredAt: tokenExpiredAt.toDate()
     },
-    user
+    user,
+    rolePermissions: formattedRolePermission
   }
 }
 

@@ -1,35 +1,35 @@
-
 import { Forbidden, InternalServer, Unauthorized } from '~/helpers/exceptionHelper'
 import repository from '~/repositories'
 import { User } from '~/entities/userEntity'
 import { RolePermission } from '~/entities/rolePermissionEntity'
 
-type PermissionType = 'permission' | 'role'
+type PermissionType = 'permission' | 'role' | 'auto'
 
 export const permissionMiddleware = (
   permissionValue: string | string[],
-  type: PermissionType = 'permission'
+  type: PermissionType = 'auto'
 ) => {
   return async (req: Req, _res: Res, next: Next) => {
     const authorization = req.cookies.token
 
-    if (!authorization || !req.auth?.userId) throw new Unauthorized('Authentication is required. Please login first.')
+    if (!authorization || !req.auth?.userId) {
+      throw new Unauthorized('Authentication is required. Please login first.')
+    }
 
     const user = await repository.findBy(User, {
       field: 'id',
       value: String(req.auth.userId),
-      withRelation: [
-        { relation: 'user.role', alias: 'role' }
-      ]
+      withRelation: [{ relation: 'user.role', alias: 'role' }],
     })
 
-    if (!user || !user.role) throw new Unauthorized('Authentication is required. Please login first.')
+    if (!user || !user.role) {
+      throw new Unauthorized('Authentication is required. Please login first.')
+    }
 
-    //bypass if superadmin
-    if (user?.role?.code === 'su') {
+    // bypass if superadmin
+    if (user.role.code === 'su') {
       return next()
     }
-    //bypass if superadmin
 
     const values = Array.isArray(permissionValue)
       ? permissionValue
@@ -39,19 +39,42 @@ export const permissionMiddleware = (
       throw new Forbidden('Invalid permission value.')
     }
 
-    //permission check by role
-    if (type === 'role') {
-      if (!values.includes(user.role.code)) throw new Forbidden('You are not authorized to perform this action.')
+    // Pisahkan mana role dan mana permission
+    const roleValues: string[] = []
+    const permissionValues: string[] = []
 
+    for (const value of values) {
+      if (type === 'role') {
+        roleValues.push(value)
+      } else if (type === 'permission') {
+        permissionValues.push(value)
+      } else {
+        // mode 'auto': yang ada titik (.) = permission, selain itu = role
+        if (value.includes('.')) {
+          permissionValues.push(value)
+        } else {
+          roleValues.push(value)
+        }
+      }
+    }
+
+    // 1. Cek role terlebih dahulu (cepat, tanpa query tambahan ke DB)
+    if (roleValues.includes(user.role.code)) {
       return next()
     }
-    //permission check by role
 
-    //permission check by permission action
-    const permissions = values.map((value) => {
+    // Jika tidak ada permission yang perlu dicek, berarti gagal otorisasi
+    if (permissionValues.length === 0) {
+      throw new Forbidden('You are not authorized to perform this action.')
+    }
+
+    // 2. Validasi & cek permission action
+    const permissions = permissionValues.map((value) => {
       const [featureRequired, actionRequired, ...extra] = value.split('.')
 
-      if (!featureRequired || !actionRequired || extra.length > 0) throw new InternalServer('Invalid permission format.')
+      if (!featureRequired || !actionRequired || extra.length > 0) {
+        throw new InternalServer('Invalid permission format.')
+      }
 
       return { featureRequired, actionRequired }
     })
@@ -70,29 +93,30 @@ export const permissionMiddleware = (
               roleIdRequired: user.role.id,
               featureRequired,
               actionRequired,
-              isActiveRequired: true
-            }
+              isActiveRequired: true,
+            },
           },
           withRelation: [
             {
               relation: 'rolePermission.featurePermission',
-              alias: 'featurePermission'
+              alias: 'featurePermission',
             },
             {
               relation: 'featurePermission.feature',
-              alias: 'feature'
+              alias: 'feature',
             },
             {
               relation: 'featurePermission.featureAction',
-              alias: 'featureAction'
-            }
-          ]
+              alias: 'featureAction',
+            },
+          ],
         })
       )
     )
 
-    if (!permissionResults.some(Boolean)) throw new Forbidden('You are not authorized to perform this action.')
-    //permission check by permission action
+    if (!permissionResults.some(Boolean)) {
+      throw new Forbidden('You are not authorized to perform this action.')
+    }
 
     return next()
   }
