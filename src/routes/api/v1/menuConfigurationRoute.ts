@@ -24,7 +24,7 @@ app.get(
   menuConfigurationController.show
 )
 
-app.put(
+app.patch(
   '/:menuId',
   permissionMiddleware('menuconfiguration.update'),
   validate(menuConfigurationValidation.detailSchema, 'params'),

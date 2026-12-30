@@ -31,7 +31,7 @@ app.get(
   menuMetaController.show
 )
 
-app.put(
+app.patch(
   '/:id',
   permissionMiddleware('menumeta.update'),
   validate(globalValidation.detailIdSchema, 'params'),

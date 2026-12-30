@@ -24,7 +24,7 @@ app.get(
   menuMetaOptionController.detail
 )
 
-app.put(
+app.patch(
   '/:id',
   permissionMiddleware('menumetaoption.update'),
   validate(globalValidation.detailIdSchema, 'params'),

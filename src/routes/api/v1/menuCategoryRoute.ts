@@ -33,7 +33,7 @@ app.get(
   menuCategoryController.show
 )
 
-app.put(
+app.patch(
   '/:id',
   permissionMiddleware('menucategory.update'),
   upload.single('image'),

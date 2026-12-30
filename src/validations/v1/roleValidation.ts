@@ -143,7 +143,13 @@ const updateRoleSchema = z.object({
 const activationRoleSchema = z.object({
   id: z.uuid('Id must be a valid UUID'),
 
-  isActive: booleanSchema()
+  isActive: z.preprocess((value) => {
+    if (typeof value === 'boolean') return value
+    if (value === 'true') return true
+    if (value === 'false') return false
+
+    return undefined
+  }, z.boolean())
 
 }).superRefine(async (data, ctx) => {
   const { id, isActive } = data

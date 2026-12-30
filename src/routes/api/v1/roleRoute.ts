@@ -40,7 +40,6 @@ app.patch('/:id',
 
 app.put('/activation/:id',
   permissionMiddleware('role.update'),
-  validate(roleValidation.activationRoleSchema, 'params'),
   validate(roleValidation.activationRoleSchema, 'req'),
   roleController.activation
 )

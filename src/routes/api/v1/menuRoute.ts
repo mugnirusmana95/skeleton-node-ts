@@ -33,7 +33,7 @@ app.get(
   menuController.show
 )
 
-app.put(
+app.patch(
   '/:id',
   permissionMiddleware('menu.update'),
   upload.single('image'),

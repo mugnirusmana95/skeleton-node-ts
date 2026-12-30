@@ -31,7 +31,7 @@ app.get(
   menuGroupController.show
 )
 
-app.put(
+app.patch(
   '/:id',
   permissionMiddleware('menugroup.update'),
   validate(globalValidation.detailIdSchema, 'params'),

@@ -23,7 +23,7 @@ app.get(
   fileController.getDetail
 )
 
-app.put(
+app.patch(
   '/:id',
   validate(fileValidation.detailFileSchema, 'params'),
   validate(fileValidation.activationFileSchema, 'req'),

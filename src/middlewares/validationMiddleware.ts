@@ -42,7 +42,6 @@ export const validate = (
     const fileData = req.file
       ? { [req.file.fieldname]: req.file }
       : {}
-
     const dataToValidate = target === 'req'
       ? { ...req.params, ...req.body, ...req.query, ...fileData }
       : target === 'body'

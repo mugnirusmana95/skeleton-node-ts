@@ -50,12 +50,12 @@ const listFeatureActionSchema = z.object({
 
 const createFeatureActionSchema = z.object({
   code: z
-    .string('Code is required')
-    .min(1, 'Code minimum 1'),
+    .string('Code must be a string')
+    .min(1, 'Code is required'),
 
   name: z
-    .string('Name is required')
-    .min(1, 'Name minimum 1'),
+    .string('Name must be a string')
+    .min(1, 'Name is required'),
 
   isActive: booleanSchema(),
 }).superRefine(async (data, ctx) => {
