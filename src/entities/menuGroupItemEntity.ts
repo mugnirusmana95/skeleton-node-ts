@@ -28,6 +28,9 @@ export class MenuGroupItem {
   @Column({ type: 'uuid' })
   menuId!: string
 
+  @Column({ type: 'integer' })
+  sequence!: number
+
   @CreateDateColumn({ type: 'timestamp' })
   createdAt!: Date
 

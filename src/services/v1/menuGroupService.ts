@@ -60,7 +60,8 @@ export default {
       for (const item of payload.items) {
         dataMenuGroupItems.push({
           menuGroupId: createMenuGroup.id,
-          menuId: item.menuId
+          menuId: item.menuId,
+          sequence: item.sequence,
         })
       }
 
@@ -82,6 +83,8 @@ export default {
     createdBy?: string
   ): Promise<MenuGroup | null> => {
     return AppDataSource.transaction(async (trx) => {
+      await trx.query(`SET CONSTRAINTS "master"."UQ_menuGroupItems_menuGroupId_sequence" DEFERRED`)
+
       const menuGroup = await detail(id, undefined, trx)
       let menuGroupPayload: Partial<MenuGroup> = {
         title: payload?.title,
@@ -106,7 +109,8 @@ export default {
             filter: { field: 'id', value: item.id },
             payload: {
               menuGroupId: id,
-              menuId: item.menuId
+              menuId: item.menuId,
+              sequence: item.sequence,
             }
           })
         } else {

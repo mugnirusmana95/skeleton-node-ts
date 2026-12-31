@@ -12,6 +12,7 @@ export class CreateMenuGroupItemTable1797560624351 implements MigrationInterface
 
                 "menuGroupId" uuid NOT NULL,
                 "menuId" uuid NOT NULL,
+                "sequence" integer NOT NULL DEFAULT 1,
 
                 "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
                 "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
@@ -19,6 +20,9 @@ export class CreateMenuGroupItemTable1797560624351 implements MigrationInterface
 
                 CONSTRAINT "PK_${this.tableName}_id"
                     PRIMARY KEY ("id"),
+                CONSTRAINT "UQ_${this.tableName}_menuGroupId_sequence"
+                    UNIQUE ("menuGroupId", "sequence")
+                    DEFERRABLE INITIALLY IMMEDIATE,
                 CONSTRAINT "UQ_${this.tableName}_menuGroups_menuId"
                     UNIQUE ("menuGroupId", "menuId"),
                 CONSTRAINT "FK_${this.tableName}_menuGroups_menuGroupId"

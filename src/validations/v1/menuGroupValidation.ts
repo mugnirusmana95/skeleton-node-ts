@@ -38,6 +38,8 @@ const createSchema = z.object({
   items: z.array(
     z.object({
       menuId: z.uuid('Menu must be an UUID'),
+
+      sequence: z.number('Sequence must be a number')
     })
   )
 }).superRefine(async (data, ctx) => {
@@ -96,6 +98,8 @@ const updateSchema = z.object({
       id: z.uuid('ID must be an UUID').optional().nullable(),
 
       menuId: z.uuid('Menu must be an UUID'),
+
+      sequence: z.number('Sequence must be a number')
     })
   )
 }).superRefine(async (data, ctx) => {
