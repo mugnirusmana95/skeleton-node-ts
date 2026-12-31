@@ -26,7 +26,6 @@ export const permissionMiddleware = (
       throw new Unauthorized('Authentication is required. Please login first.')
     }
 
-    // bypass if superadmin
     if (user.role.code === 'su') {
       return next()
     }
@@ -39,7 +38,6 @@ export const permissionMiddleware = (
       throw new Forbidden('Invalid permission value.')
     }
 
-    // Pisahkan mana role dan mana permission
     const roleValues: string[] = []
     const permissionValues: string[] = []
 
@@ -49,7 +47,6 @@ export const permissionMiddleware = (
       } else if (type === 'permission') {
         permissionValues.push(value)
       } else {
-        // mode 'auto': yang ada titik (.) = permission, selain itu = role
         if (value.includes('.')) {
           permissionValues.push(value)
         } else {
@@ -58,17 +55,14 @@ export const permissionMiddleware = (
       }
     }
 
-    // 1. Cek role terlebih dahulu (cepat, tanpa query tambahan ke DB)
     if (roleValues.includes(user.role.code)) {
       return next()
     }
 
-    // Jika tidak ada permission yang perlu dicek, berarti gagal otorisasi
     if (permissionValues.length === 0) {
       throw new Forbidden('You are not authorized to perform this action.')
     }
 
-    // 2. Validasi & cek permission action
     const permissions = permissionValues.map((value) => {
       const [featureRequired, actionRequired, ...extra] = value.split('.')
 

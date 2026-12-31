@@ -1,7 +1,6 @@
 import express from 'express'
 
 import { authMiddleware } from '~/middlewares/authMiddleware'
-import { permissionMiddleware } from '~/middlewares/permissionMiddleware'
 
 import authRoute from '~/routes/api/v1/authRoute'
 import featureRoute from '~/routes/api/v1/featureRoute'
@@ -30,21 +29,18 @@ app.use('/fe/public-user', publicUserRoute)
 app.use(
   '/feature',
   authMiddleware,
-  permissionMiddleware(['su', 'feature.index']),
   featureRoute
 )
 
 app.use(
   '/feature-action',
   authMiddleware,
-  permissionMiddleware(['su', 'permission.index']),
   featureActionRoute
 )
 
 app.use(
   '/role-permission',
   authMiddleware,
-  permissionMiddleware(['su', 'rolepermission.index']),
   rolePermissionRoute
 )
 
