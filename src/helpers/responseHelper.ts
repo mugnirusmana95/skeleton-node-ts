@@ -13,6 +13,13 @@ export type TResponseResult<T = unknown> = {
   field?: T
 }
 
+type TFileResponseParams = {
+  buffer: Buffer
+  filename: string
+  contentType: string
+  status?: number
+}
+
 const defaultMessage: Record<number, string> = {
   200: 'Success',
   201: 'Created',
@@ -51,4 +58,12 @@ export const response = <T = unknown>(
   res.statusMessage = currentMessage
 
   return res.json(result)
+}
+
+export const fileResponse = (res: Res, params: TFileResponseParams) => {
+  const { buffer, filename, contentType, status = 200 } = params
+
+  res.setHeader('Content-Type', contentType)
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`)
+  return res.status(status).send(buffer)
 }

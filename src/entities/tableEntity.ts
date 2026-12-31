@@ -31,7 +31,7 @@ export class Table {
   isActive!: boolean
 
   @Column({ type: 'text' })
-  description?: string
+  description?: string | null
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt!: Date
