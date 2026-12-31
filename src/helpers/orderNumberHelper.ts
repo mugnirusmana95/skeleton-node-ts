@@ -11,11 +11,11 @@ export function randomCode(length = 4): string {
 export function getDatePrefix(date = new Date()): string {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Jakarta',
-    year: '2-digit',
+    year: 'numeric', // <-- diubah dari '2-digit'
     month: '2-digit',
     day: '2-digit'
   }).formatToParts(date)
 
   const get = (type: string) => parts.find((p) => p.type === type)!.value
-  return `INV-${get('year')}${get('month')}${get('day')}`
+  return `INV/${get('year')}${get('month')}${get('day')}`
 }
